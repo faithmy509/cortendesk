@@ -76,10 +76,10 @@
                             <dd>{{ \App\Services\UserEntitlement::deviceLimit($user) }}</dd>
                         </div>
                         <div class="rd-def"><dt>{{ __('users.valid_from') }}</dt>
-                            <dd><span title="{{ $user->valid_from }}">{{ $user->valid_from?->format('Y-m-d H:i') ?? '—' }}</span></dd>
+                            <dd><span title="{{ $user->valid_from }}">{{ \App\Support\ValidityWindow::display($user->valid_from) ?? '—' }}</span></dd>
                         </div>
                         <div class="rd-def"><dt>{{ __('users.valid_until') }}</dt>
-                            <dd><span title="{{ $user->valid_until }}">{{ $user->valid_until?->format('Y-m-d H:i') ?? '—' }}</span></dd>
+                            <dd><span title="{{ $user->valid_until }}">{{ \App\Support\ValidityWindow::display($user->valid_until) ?? '—' }}</span></dd>
                         </div>
                         @if ($canSignIns)
                             <div class="rd-def"><dt>{{ __('users.last_sign_in') }}</dt>

@@ -42,7 +42,7 @@ return [
     'no_users_match_your_filters' => 'No users match your filters.',
     'valid_from' => 'Valid from',
     'valid_until' => 'Valid until',
-    'validity_hint' => 'Leave blank for no limit. Outside this window the user cannot sign in and their devices are not allowed to connect. Admins are exempt.',
+    'validity_hint' => 'Enter times in Beijing time (UTC+8). Leave blank for no limit. Outside this window the user cannot sign in and their devices are not allowed to connect. Admins are exempt.',
     'off' => 'Off',
     'owned_by_user' => 'owned by :user',
     'owns_no_address_book' => 'Owns no address book.',

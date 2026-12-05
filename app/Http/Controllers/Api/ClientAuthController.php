@@ -100,10 +100,22 @@ class ClientAuthController extends Controller
         $deviceInfo = (array) $request->input('deviceInfo', []);
 
         $user = User::where('username', $username)->first();
-        $ok = $user !== null
-            && UserEntitlement::canConnect($user)
+        $passwordOk = $user !== null
             && $password !== ''
             && Hash::check($password, $user->password);
+
+        // Only reveal the reason after the password is known to be correct.
+        // Wrong passwords and unknown users still get the generic message.
+        $refusal = null;
+        if ($passwordOk) {
+            if (! $user->is_active) {
+                $refusal = __('messages.account_disabled');
+            } elseif (! UserEntitlement::canConnect($user)) {
+                $refusal = __('messages.account_outside_validity');
+            }
+        }
+
+        $ok = $passwordOk && $refusal === null;
 
         $this->log($request, $username, $ok ? $user : null, $ok);
 
@@ -119,7 +131,7 @@ class ClientAuthController extends Controller
             );
 
             // The client shows this message verbatim (after i18n lookup).
-            return response()->json(['error' => 'Wrong credentials']);
+            return response()->json(['error' => $refusal ?? 'Wrong credentials']);
         }
 
         // The console form's refusals, in the same order.

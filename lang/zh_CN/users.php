@@ -42,7 +42,7 @@ return [
     'no_users_match_your_filters' => '没有符合筛选条件的用户。',
     'valid_from' => '有效期开始',
     'valid_until' => '有效期结束',
-    'validity_hint' => '留空表示不限制。不在有效期内的用户无法登录，其设备也不会被放行连接。管理员不受此限制。',
+    'validity_hint' => '时间按北京时间（UTC+8）填写，留空表示不限制。不在有效期内的用户无法登录，其设备也不会被放行连接。管理员不受此限制。',
     'off' => '关闭',
     'owned_by_user' => '所有者：:user',
     'owns_no_address_book' => '未拥有任何地址簿。',

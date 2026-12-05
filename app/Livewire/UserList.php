@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\Strategy;
 use App\Models\User;
 use App\Services\UserEntitlement;
+use App\Support\ValidityWindow;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -165,8 +166,8 @@ class UserList extends Component
         $this->role_id = $user->role_id;
         $this->is_active = $user->is_active;
         $this->device_limit = UserEntitlement::deviceLimit($user);
-        $this->valid_from = $user->valid_from?->format('Y-m-d\TH:i');
-        $this->valid_until = $user->valid_until?->format('Y-m-d\TH:i');
+        $this->valid_from = ValidityWindow::forInput($user->valid_from);
+        $this->valid_until = ValidityWindow::forInput($user->valid_until);
         $this->device_group_ids = $user->deviceGroups()->pluck('device_groups.id')->all();
         $this->showModal = true;
     }
@@ -255,10 +256,10 @@ class UserList extends Component
             $validated['device_limit'] = (int) $validated['device_limit'];
         }
         if (array_key_exists('valid_from', $validated)) {
-            $validated['valid_from'] = ($validated['valid_from'] ?? '') !== '' ? $validated['valid_from'] : null;
+            $validated['valid_from'] = ValidityWindow::toUtc($validated['valid_from'] ?? null);
         }
         if (array_key_exists('valid_until', $validated)) {
-            $validated['valid_until'] = ($validated['valid_until'] ?? '') !== '' ? $validated['valid_until'] : null;
+            $validated['valid_until'] = ValidityWindow::toUtc($validated['valid_until'] ?? null);
         }
 
         $previousRoleId = null;

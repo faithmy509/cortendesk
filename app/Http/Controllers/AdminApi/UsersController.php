@@ -4,6 +4,7 @@ namespace App\Http\Controllers\AdminApi;
 
 use App\Models\ConsoleAudit;
 use App\Models\User;
+use App\Support\ValidityWindow;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -65,6 +66,8 @@ class UsersController extends AdminApiController
         // automation API can never mint an account that already holds one.
         $data['is_admin'] = false;
         $data['role_id'] = null;
+        $data['valid_from'] = ValidityWindow::toUtc($data['valid_from'] ?? null);
+        $data['valid_until'] = ValidityWindow::toUtc($data['valid_until'] ?? null);
 
         $user = User::create($data);
 
@@ -86,8 +89,8 @@ class UsersController extends AdminApiController
         ]);
 
         $data['device_limit'] = (int) $data['device_limit'];
-        $data['valid_from'] = ($data['valid_from'] ?? '') !== '' ? $data['valid_from'] : null;
-        $data['valid_until'] = ($data['valid_until'] ?? '') !== '' ? $data['valid_until'] : null;
+        $data['valid_from'] = ValidityWindow::toUtc($data['valid_from'] ?? null);
+        $data['valid_until'] = ValidityWindow::toUtc($data['valid_until'] ?? null);
 
         $user->update($data);
 
