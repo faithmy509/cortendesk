@@ -31,3 +31,37 @@ docker exec cortendesk php artisan list 2>/dev/null | grep enforce-user-validity
 echo
 echo "=== 8. 最近日志（找 migration / error）==="
 docker logs --tail 40 cortendesk 2>&1 | grep -iE "migrat|error|exception|ready" | tail -15
+
+echo
+echo "=== 9. 是否包含最新登录提示/时区修复 ==="
+docker exec cortendesk sh -c 'test -f /app/app/Support/ValidityWindow.php && grep -q "account_outside_validity" /app/app/Http/Controllers/Api/ClientAuthController.php && echo "YES (2026-12-05 fix present)" || echo "NO — 仍在旧镜像，需上传最新 tar.gz 并跑 deploy.sh"'
+
+USERNAME="${1:-}"
+if [ -n "$USERNAME" ]; then
+    echo
+    echo "=== 10. 用户 $USERNAME 的实时状态与最近登录记录 ==="
+    docker exec -e CD_USER="$USERNAME" cortendesk php artisan tinker --execute='
+$name = getenv("CD_USER");
+$u = App\Models\User::where("username", $name)->first();
+if (! $u) {
+    echo "NOT_FOUND: {$name}\n";
+} else {
+    dump([
+        "is_active" => $u->is_active,
+        "is_admin" => $u->is_admin,
+        "device_limit" => $u->device_limit,
+        "valid_from" => $u->valid_from ? $u->valid_from->toIso8601String() : null,
+        "valid_until" => $u->valid_until ? $u->valid_until->toIso8601String() : null,
+        "now_utc" => now()->toIso8601String(),
+        "canConnect" => App\Services\UserEntitlement::canConnect($u),
+        "devices" => App\Services\UserEntitlement::deviceCount($u),
+    ]);
+    App\Models\LoginLog::where("username", $name)->latest()->take(5)
+        ->get(["created_at", "successful", "note", "client", "ip"])
+        ->each(fn ($l) => dump($l->toArray()));
+}
+' 2>&1 | tail -40
+else
+    echo
+    echo "=== 10. 跳过用户检查。用法：bash diagnose.sh <用户名> ==="
+fi

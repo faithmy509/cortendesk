@@ -285,7 +285,9 @@
                                             @endif
                                         </label>
                                         <input type="password" id="ul-password" class="form-control @error('password') is-invalid @enderror"
-                                               wire:model="password" autocomplete="new-password">
+                                               wire:model="password" autocomplete="off"
+                                               data-lpignore="true" data-1p-ignore="true"
+                                               data-bwignore="true">
                                         @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                     </div>
                                     @if ($isSuperAdmin)
