@@ -59,8 +59,31 @@ if (! $u) {
     App\Models\LoginLog::where("username", $name)->latest()->take(5)
         ->get(["created_at", "successful", "note", "client", "ip"])
         ->each(fn ($l) => dump($l->toArray()));
+
+    echo "\n--- devices / hbbs policy ---\n";
+    $policy = (new App\Services\ServerLink())->policy();
+    echo "server mode: " . $policy["mode"] . "\n";
+    App\Models\Device::withTrashed()->where("user_id", $u->id)->get()
+        ->each(function ($d) use ($policy) {
+            dump([
+                "rustdesk_id" => $d->rustdesk_id,
+                "status" => $d->status,
+                "can_initiate" => $d->can_initiate,
+                "deleted_at" => $d->deleted_at ? $d->deleted_at->toIso8601String() : null,
+                "in_allow" => in_array($d->rustdesk_id, $policy["allow"], true),
+                "in_incoming_only" => in_array($d->rustdesk_id, $policy["incoming_only"], true),
+            ]);
+        });
+    App\Models\ClientToken::where("user_id", $u->id)->latest()->take(3)->get()
+        ->each(function ($t) use ($policy) {
+            dump([
+                "token_device_id" => $t->device_id,
+                "expires_at" => $t->expires_at ? $t->expires_at->toIso8601String() : null,
+                "token_in_policy" => isset($policy["tokens"]->{hash("sha256", $t->token)}),
+            ]);
+        });
 }
-' 2>&1 | tail -40
+' 2>&1 | tail -80
 else
     echo
     echo "=== 10. 跳过用户检查。用法：bash diagnose.sh <用户名> ==="
