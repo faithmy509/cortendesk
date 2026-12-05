@@ -22,7 +22,9 @@ bash deploy/upgrade/pack.sh
 ```bash
 scp E:/frp_net/cortendesk/deploy/upgrade/cortendesk-upgrade.tar.gz <user>@114.132.173.68:~/cortendesk-trial/
 scp E:/frp_net/cortendesk/deploy/upgrade/deploy.sh <user>@114.132.173.68:~/cortendesk-trial/
-scp E:/frp_net/cortendesk/deploy/upgrade/docker-compose.yml <user>@114.132.173.68:~/cortendesk-trial/
+
+# 注意：不要单独上传 docker-compose.yml。deploy.sh 已内置正确的 compose 内容，
+# 由脚本写入；如果脚本和 compose 都在同一个目录，旧版脚本会「自我复制」而切不过镜像。
 ```
 
 ## 第 3 步：服务器执行升级
@@ -62,6 +64,7 @@ bash diagnose.sh
 - **登录的不是超管**：新字段只有 `is_admin=true` 的账号能看到，普通角色看不到（这是设计如此）。用 `admin` 账号登录再看。
 - **看错地方**：字段在「用户 → 点某个用户 → 编辑」弹窗里，用户列表页不显示。
 - **脚本中途退出**：老版 `deploy.sh` 的备份步骤会因拉不到 `alpine:3.20` 而中断，容器根本没换镜像。已修复，重新上传 `deploy.sh` 跑一遍。
+- **镜像还是官方 1.23.2**：旧版 `deploy.sh` 放在 `~/cortendesk-trial/` 时会把旧 compose 备份后原样拷回自己（`cp .../docker-compose.yml .../docker-compose.yml`），镜像切不过去。现在脚本已内置 compose 内容，重新上传 `deploy.sh` 再跑一遍即可。
 - **视图缓存**：确认源码新字段在、但缓存不在时，执行下面命令清缓存后重启：
   ```bash
   docker exec cortendesk php artisan optimize:clear
@@ -111,10 +114,4 @@ docker-compose start cortendesk
 
 ## 关于代码提交
 
-本次改动还在 `dev/quota-validity` 分支上**未提交**。部署包是从工作区直接打包的，不依赖 Git。但建议升级成功后尽快提交并推送，避免换机器时丢失：
-
-```bash
-git add -A
-git commit -m "feat: per-user device quota and connection validity window"
-git push -u origin dev/quota-validity
-```
+功能代码已提交为 `975fa09 feat: per-user device quota and connection validity window`，并推送到 `origin/dev/quota-validity`。本次部署脚本的修复也会一并提交；部署包本身从工作区打包，不依赖 Git。

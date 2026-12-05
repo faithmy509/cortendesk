@@ -54,9 +54,43 @@ echo "[3/6] 构建 $IMAGE（基于本地已有的 1.23.2 镜像，约 30 秒）.
 docker build -t "$IMAGE" "$BUILD_DIR"
 
 # --- 4. 切换 compose -----------------------------------------------------------
+# 不要从 "$HERE/docker-compose.yml" 复制：当脚本本身就放在 $TRIAL 目录里时，
+# 这会变成「备份后把旧文件原样拷回自己」，镜像永远不会切换。
+# 这里直接写入已知的、与 trial 版本一致但 image 指向新镜像的 compose。
 echo "[4/6] 切换到自定义镜像 ..."
+NEW_COMPOSE="$(mktemp "$TRIAL/.docker-compose.quota-validity.XXXXXX")"
+cleanup() { rm -f "$NEW_COMPOSE"; }
+trap cleanup EXIT
+cat > "$NEW_COMPOSE" <<'YAML'
+services:
+  cortendesk:
+    image: cortendesk:quota-validity
+    container_name: cortendesk
+    ports:
+      - "8080:8080"
+      - "21115:21115"
+      - "21116:21116"
+      - "21116:21116/udp"
+      - "21117:21117"
+    environment:
+      APP_URL: ${APP_URL:?set APP_URL in .env}
+      CORTENDESK_ADMIN_USER: ${CORTENDESK_ADMIN_USER:-admin}
+      CORTENDESK_ADMIN_PASSWORD: ${CORTENDESK_ADMIN_PASSWORD:?set a strong password in .env}
+      CORTENDESK_UPDATE_CHECK: "false"
+    volumes:
+      - cortendesk-data:/data
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    restart: unless-stopped
+
+volumes:
+  cortendesk-data:
+YAML
 cp "$TRIAL/docker-compose.yml" "$TRIAL/docker-compose.yml.bak-$STAMP"
-cp "$HERE/docker-compose.yml" "$TRIAL/docker-compose.yml"
+mv "$NEW_COMPOSE" "$TRIAL/docker-compose.yml"
+trap - EXIT
 
 # --- 5. 重启容器（entrypoint 会自动执行新迁移）---------------------------------
 echo "[5/6] 重建容器 ..."
