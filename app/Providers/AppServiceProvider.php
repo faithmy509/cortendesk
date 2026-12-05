@@ -17,6 +17,7 @@ use App\Services\FileHealthProbeLimiter;
 use App\Services\HbbrConsole;
 use App\Services\HbbsConsole;
 use App\Services\SocketTcpProbe;
+use App\Services\UserEntitlement;
 use App\Support\AuditLogStream;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -86,7 +87,7 @@ class AppServiceProvider extends ServiceProvider
                 return null;
             }
 
-            if (! $token->user || ! $token->user->is_active) {
+            if (! $token->user || ! UserEntitlement::canConnect($token->user)) {
                 return null;
             }
 
@@ -116,7 +117,7 @@ class AppServiceProvider extends ServiceProvider
             // privilege (mirrors the way a disabled user's tokens are revoked).
             // consoleAllows returns true for is_admin, so nothing changes for
             // tokens owned by a full administrator.
-            if (! $token->user || ! $token->user->is_active
+            if (! $token->user || ! UserEntitlement::canConnect($token->user)
                 || ! $token->user->consoleAllows('token', 'rw')) {
                 return null;
             }

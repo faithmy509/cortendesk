@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\ClientOidcController;
 use App\Http\Controllers\Api\GroupTabController;
 use App\Http\Controllers\Api\ServerLinkController;
 use App\Http\Controllers\Api\SyncController;
+use App\Http\Controllers\Api\WebClientController;
 use App\Http\Middleware\VerifyServerSecret;
 use Illuminate\Support\Facades\Route;
 
@@ -87,7 +88,7 @@ Route::middleware('auth:client')->group(function () {
     Route::delete('/ab/tag/{guid}', [AddressBookController::class, 'tagDelete']);
 
     // Web client bootstrap (V1 static client served at /webclient/)
-    Route::match(['get', 'post'], '/server-config', [\App\Http\Controllers\Api\WebClientController::class, 'serverConfig']);
+    Route::match(['get', 'post'], '/server-config', [WebClientController::class, 'serverConfig']);
 
     // Group tab
     Route::get('/device-group/accessible', [GroupTabController::class, 'deviceGroups']);
@@ -128,6 +129,7 @@ Route::middleware(['auth:api-token', 'throttle:120,1,admin-api'])
         Route::get('/users', [UsersController::class, 'index'])->middleware('api-token-can:user,r');
         Route::get('/users/{user}', [UsersController::class, 'show'])->middleware('api-token-can:user,r');
         Route::post('/users', [UsersController::class, 'store'])->middleware('api-token-can:user,rw');
+        Route::post('/users/{user}/entitlement', [UsersController::class, 'updateEntitlement'])->middleware('api-token-can:user,rw');
         Route::post('/users/{user}/enable', [UsersController::class, 'enable'])->middleware('api-token-can:user,rw');
         Route::post('/users/{user}/disable', [UsersController::class, 'disable'])->middleware('api-token-can:user,rw');
         Route::post('/users/{user}/force-logout', [UsersController::class, 'forceLogout'])->middleware('api-token-can:user,rw');

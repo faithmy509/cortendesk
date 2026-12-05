@@ -8,6 +8,7 @@ use App\Models\DeviceGroup;
 use App\Models\User;
 use App\Services\DeviceAddressBooks;
 use App\Services\DuplicateDevices;
+use App\Services\UserEntitlement;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -133,6 +134,13 @@ class DevicesController extends AdminApiController
 
             if (($request->filled('user_id') || $request->filled('user_name')) && ! $user) {
                 return $this->fail('User not found.', 404);
+            }
+
+            if ($user !== null && $user->id !== $device->user_id) {
+                $error = UserEntitlement::assignmentError($user);
+                if ($error !== null) {
+                    return $this->fail($error, 422);
+                }
             }
 
             $changes['user_id'] = $user?->id;

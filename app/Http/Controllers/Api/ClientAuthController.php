@@ -15,6 +15,7 @@ use App\Services\AppriseNotifications;
 use App\Services\DeviceEnrollment;
 use App\Services\MailSettings;
 use App\Services\OidcService;
+use App\Services\UserEntitlement;
 use App\Support\LoginEmailVerification;
 use App\Support\TwoFactor;
 use Illuminate\Http\JsonResponse;
@@ -100,7 +101,7 @@ class ClientAuthController extends Controller
 
         $user = User::where('username', $username)->first();
         $ok = $user !== null
-            && $user->is_active
+            && UserEntitlement::canConnect($user)
             && $password !== ''
             && Hash::check($password, $user->password);
 
@@ -204,7 +205,7 @@ class ClientAuthController extends Controller
         $user = is_array($pending) ? User::find($pending['user_id']) : null;
 
         // Bound to the device that gave the password.
-        if (! $user || ! $user->is_active || $pending['device_id'] !== (string) $request->input('id', '')) {
+        if (! $user || ! UserEntitlement::canConnect($user) || $pending['device_id'] !== (string) $request->input('id', '')) {
             return $expired;
         }
 

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\AppriseNotifications;
 use App\Services\MailSettings;
 use App\Services\OidcService;
+use App\Services\UserEntitlement;
 use App\Support\LoginEmailVerification;
 use App\Support\TwoFactor;
 use Illuminate\Http\RedirectResponse;
@@ -117,6 +118,13 @@ class AuthController extends Controller
         $ok = Auth::validate($credentials + ['is_active' => true]);
         $user = $ok ? Auth::getLastAttempted() : null;
 
+        // A correct password outside the service window is still a refusal.
+        $outsideValidity = false;
+        if ($ok && $user && ! UserEntitlement::canConnect($user)) {
+            $ok = false;
+            $outsideValidity = true;
+        }
+
         LoginLog::create([
             'user_id' => $user?->id,
             'username' => $credentials['username'],
@@ -143,7 +151,9 @@ class AuthController extends Controller
 
             return back()
                 ->withInput($request->only('username'))
-                ->withErrors(['username' => __('messages.invalid_credentials')]);
+                ->withErrors(['username' => $outsideValidity
+                    ? __('messages.account_outside_validity')
+                    : __('messages.invalid_credentials')]);
         }
 
         // Clear only the account counter. The address counter deliberately
@@ -366,7 +376,7 @@ class AuthController extends Controller
 
         $user = User::find($pending['user_id']);
 
-        return ($user && $user->is_active) ? $user : null;
+        return ($user && UserEntitlement::canConnect($user)) ? $user : null;
     }
 
     /** The TOTP / recovery-code challenge screen. */
@@ -477,7 +487,7 @@ class AuthController extends Controller
 
         $user = User::find($pending['user_id']);
 
-        return ($user && $user->is_active && $user->hasTwoFactorEnabled()) ? $user : null;
+        return ($user && UserEntitlement::canConnect($user) && $user->hasTwoFactorEnabled()) ? $user : null;
     }
 
     /**

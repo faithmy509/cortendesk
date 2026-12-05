@@ -52,6 +52,9 @@ class UsersController extends AdminApiController
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'min:8'],
             'is_active' => ['boolean'],
+            'device_limit' => ['integer', 'min:0', 'max:100000'],
+            'valid_from' => ['nullable', 'date'],
+            'valid_until' => ['nullable', 'date', 'after_or_equal:valid_from'],
             'note' => ['nullable', 'string'],
         ]);
 
@@ -68,6 +71,29 @@ class UsersController extends AdminApiController
         ConsoleAudit::record('user.create', 'Created user '.$user->username.' (API)', 'user', $user->username);
 
         return $this->created($this->serialize($user), 'User created.');
+    }
+
+    /**
+     * POST /api/v1/users/{user}/entitlement — update quota and service window
+     * without touching credentials, roles or the active flag.
+     */
+    public function updateEntitlement(Request $request, User $user): JsonResponse
+    {
+        $data = $request->validate([
+            'device_limit' => ['required', 'integer', 'min:0', 'max:100000'],
+            'valid_from' => ['nullable', 'date'],
+            'valid_until' => ['nullable', 'date', 'after_or_equal:valid_from'],
+        ]);
+
+        $data['device_limit'] = (int) $data['device_limit'];
+        $data['valid_from'] = ($data['valid_from'] ?? '') !== '' ? $data['valid_from'] : null;
+        $data['valid_until'] = ($data['valid_until'] ?? '') !== '' ? $data['valid_until'] : null;
+
+        $user->update($data);
+
+        ConsoleAudit::record('user.update', 'Updated entitlement for '.$user->username.' (API)', 'user', $user->username);
+
+        return $this->ok($this->serialize($user), 'Entitlement updated.');
     }
 
     /** POST /api/v1/users/{user}/enable. */
@@ -148,6 +174,9 @@ class UsersController extends AdminApiController
             'note' => $user->note,
             'is_admin' => (bool) $user->is_admin,
             'is_active' => (bool) $user->is_active,
+            'device_limit' => (int) ($user->device_limit ?? 150),
+            'valid_from' => $user->valid_from?->toIso8601String(),
+            'valid_until' => $user->valid_until?->toIso8601String(),
             'groups' => $user->relationLoaded('groups')
                 ? $user->groups->map(fn ($g) => ['id' => $g->id, 'name' => $g->name])->all()
                 : [],

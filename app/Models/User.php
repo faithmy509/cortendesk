@@ -6,6 +6,7 @@ use App\Support\Permissions;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -16,7 +17,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-#[Fillable(['username', 'name', 'email', 'password', 'avatar', 'is_admin', 'role_id', 'is_active', 'note', 'devices_columns', 'devices_sort', 'devices_sort_direction', 'theme', 'locale', 'setup_wizard_dismissed_at', 'setup_wizard_completed_at'])]
+#[Fillable(['username', 'name', 'email', 'password', 'avatar', 'is_admin', 'role_id', 'is_active', 'device_limit', 'valid_from', 'valid_until', 'note', 'devices_columns', 'devices_sort', 'devices_sort_direction', 'theme', 'locale', 'setup_wizard_dismissed_at', 'setup_wizard_completed_at'])]
 #[Hidden(['password', 'remember_token', 'totp_secret'])]
 class User extends Authenticatable
 {
@@ -27,6 +28,7 @@ class User extends Authenticatable
     // model doesn't read as disabled (null) — EnsureUserIsActive depends on it.
     protected $attributes = [
         'is_active' => true,
+        'device_limit' => 150,
     ];
 
     /**
@@ -65,6 +67,9 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'is_active' => 'boolean',
+            'device_limit' => 'integer',
+            'valid_from' => 'datetime',
+            'valid_until' => 'datetime',
             // App-key AES encryption at rest for the TOTP secret (PLAN B6).
             'totp_secret' => 'encrypted',
             'totp_enabled' => 'boolean',
@@ -224,6 +229,26 @@ class User extends Authenticatable
     public function isSsoPending(): bool
     {
         return $this->oidc_status === 'pending';
+    }
+
+    /**
+     * Accounts currently inside their service window. Admins are exempt so a
+     * mistyped validity can never lock the operator out of the console.
+     */
+    public function scopeEntitled(Builder $query): void
+    {
+        $query->where('is_active', true)
+            ->where(function (Builder $q) {
+                $q->where('is_admin', true)
+                    ->orWhere(function (Builder $inner) {
+                        $inner->whereNull('valid_from')->orWhere('valid_from', '<=', now());
+                    })
+                    ->where(function (Builder $inner) {
+                        $inner->where('is_admin', true)
+                            ->orWhereNull('valid_until')
+                            ->orWhere('valid_until', '>', now());
+                    });
+            });
     }
 
     /**

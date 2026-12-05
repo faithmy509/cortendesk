@@ -8,8 +8,7 @@ use App\Models\Device;
 use App\Models\Role;
 use App\Models\Strategy;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use App\Services\UserEntitlement;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -55,6 +54,13 @@ class UserList extends Component
     public ?int $role_id = null;
 
     public bool $is_active = true;
+
+    /** Service entitlement: max devices this user may own, and validity window. */
+    public int $device_limit = 150;
+
+    public ?string $valid_from = null;
+
+    public ?string $valid_until = null;
 
     public string $password = '';
 
@@ -158,6 +164,9 @@ class UserList extends Component
         $this->is_admin = $user->is_admin;
         $this->role_id = $user->role_id;
         $this->is_active = $user->is_active;
+        $this->device_limit = UserEntitlement::deviceLimit($user);
+        $this->valid_from = $user->valid_from?->format('Y-m-d\TH:i');
+        $this->valid_until = $user->valid_until?->format('Y-m-d\TH:i');
         $this->device_group_ids = $user->deviceGroups()->pluck('device_groups.id')->all();
         $this->showModal = true;
     }
@@ -175,6 +184,9 @@ class UserList extends Component
             'is_admin' => ['boolean'],
             'role_id' => ['nullable', 'integer', Rule::exists('roles', 'id')],
             'is_active' => ['boolean'],
+            'device_limit' => ['required', 'integer', 'min:0', 'max:100000'],
+            'valid_from' => ['nullable', 'date'],
+            'valid_until' => ['nullable', 'date', 'after_or_equal:valid_from'],
             'password' => [$this->editing ? 'nullable' : 'required', 'string', 'min:8'],
             'device_group_ids' => ['array'],
             'device_group_ids.*' => [Rule::exists('device_groups', 'id')],
@@ -195,6 +207,10 @@ class UserList extends Component
             // roles are granted by super-admins only (see RoleList::mount).
             $validated['is_admin'] = false;
             unset($validated['role_id']);
+
+            // Entitlement is an operator-level setting: a delegated
+            // user-manager cannot raise quotas or move validity windows.
+            unset($validated['device_limit'], $validated['valid_from'], $validated['valid_until']);
 
             $existingDeviceGroupIds = [];
             $existingUserGroupIds = [];
@@ -235,6 +251,15 @@ class UserList extends Component
 
         $validated['name'] = $validated['name'] ?? null;
         $validated['email'] = ($validated['email'] ?? '') !== '' ? $validated['email'] : null;
+        if (array_key_exists('device_limit', $validated)) {
+            $validated['device_limit'] = (int) $validated['device_limit'];
+        }
+        if (array_key_exists('valid_from', $validated)) {
+            $validated['valid_from'] = ($validated['valid_from'] ?? '') !== '' ? $validated['valid_from'] : null;
+        }
+        if (array_key_exists('valid_until', $validated)) {
+            $validated['valid_until'] = ($validated['valid_until'] ?? '') !== '' ? $validated['valid_until'] : null;
+        }
 
         $previousRoleId = null;
 
@@ -426,6 +451,18 @@ class UserList extends Component
             ->whereIn('id', array_map('intval', $this->assignDeviceIds))
             ->pluck('id')->map(fn ($id) => (int) $id)->all();
 
+        // Only devices that are genuinely new to this user consume quota.
+        $alreadyOwned = Device::where('user_id', $user->id)
+            ->whereIn('id', $ids ?: [0])
+            ->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $netNew = count(array_diff($ids, $alreadyOwned));
+
+        if (($error = UserEntitlement::assignmentError($user, $netNew)) !== null) {
+            $this->addError('assignDeviceIds', $error);
+
+            return;
+        }
+
         // Devices to gain this owner, and this user's current devices to release
         // — the release is scoped too, or a delegated actor could orphan devices
         // they cannot see just by opening the modal and saving.
@@ -464,7 +501,7 @@ class UserList extends Component
 
     private function resetForm(): void
     {
-        $this->reset('editing', 'username', 'name', 'email', 'user_group_ids', 'is_admin', 'role_id', 'is_active', 'password', 'device_group_ids');
+        $this->reset('editing', 'username', 'name', 'email', 'user_group_ids', 'is_admin', 'role_id', 'is_active', 'device_limit', 'valid_from', 'valid_until', 'password', 'device_group_ids');
         $this->resetValidation();
     }
 

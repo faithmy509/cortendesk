@@ -119,6 +119,8 @@ return [
     'twofactor_cannot_disable' => 'Two-factor authentication is required for your account and cannot be disabled.',
     'twofactor_required_setup' => 'Two-factor authentication is required. Please set it up to continue.',
     'url_scheme_rule' => 'Letters, digits, "+", "-" and "." only, starting with a letter.',
+    'account_outside_validity' => 'This account is outside its allowed service window.',
+    'device_limit_reached' => 'This user can manage at most :limit devices; no more can be assigned.',
     'whole_number_between' => 'Enter a whole number between :min and :max.',
     'wrong_current_password' => 'That is not your current password.',
 ];

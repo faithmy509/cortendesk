@@ -322,6 +322,36 @@
                                             <small class="text-muted d-block">{{ __('users.you_cannot_disable_your_own_2') }}</small>
                                         @endif
                                     </div>
+
+                                    @if ($isSuperAdmin)
+                                        <div class="row g-2">
+                                            <div class="col-12">
+                                                <label class="form-label" for="ul-device-limit">{{ __('users.device_limit') }}</label>
+                                                <input type="number" min="0" max="100000" id="ul-device-limit"
+                                                       class="form-control @error('device_limit') is-invalid @enderror"
+                                                       wire:model="device_limit">
+                                                @error('device_limit') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                                <small class="text-muted d-block">{{ __('users.device_limit_hint') }}</small>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="ul-valid-from">{{ __('users.valid_from') }}</label>
+                                                <input type="datetime-local" id="ul-valid-from"
+                                                       class="form-control @error('valid_from') is-invalid @enderror"
+                                                       wire:model="valid_from">
+                                                @error('valid_from') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="ul-valid-until">{{ __('users.valid_until') }}</label>
+                                                <input type="datetime-local" id="ul-valid-until"
+                                                       class="form-control @error('valid_until') is-invalid @enderror"
+                                                       wire:model="valid_until">
+                                                @error('valid_until') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                            </div>
+                                            <div class="col-12">
+                                                <small class="text-muted d-block">{{ __('users.validity_hint') }}</small>
+                                            </div>
+                                        </div>
+                                    @endif
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3">
@@ -425,6 +455,7 @@
                             </table>
                         </div>
                         <small class="text-muted">{{ __('common.count_selected', ['count' => count($assignDeviceIds)]) }} @if($assignDevices->count() >= 200) · {{ __('common.showing_first_200_refine_with') }} @endif</small>
+                        @error('assignDeviceIds') <div class="text-danger fs-13 mt-1">{{ $message }}</div> @enderror
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light" wire:click="closeAssign">{{ __('common.cancel') }}</button>

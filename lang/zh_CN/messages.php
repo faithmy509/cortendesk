@@ -119,6 +119,8 @@ return [
     'twofactor_cannot_disable' => '你的账户必须启用双重认证，无法禁用。',
     'twofactor_required_setup' => '必须启用双重认证。请完成设置以继续。',
     'url_scheme_rule' => '只能包含字母、数字、“+”、“-”和“.”，且必须以字母开头。',
+    'account_outside_validity' => '该账户当前不在允许使用的时间内。',
+    'device_limit_reached' => '该用户最多只能管理 :limit 台设备，无法再分配更多设备。',
     'whole_number_between' => '请输入 :min 到 :max 之间的整数。',
     'wrong_current_password' => '这不是你当前的密码。',
 ];

@@ -10,6 +10,8 @@ use App\Models\OidcAuthRequest;
 use App\Services\DeviceEnrollment;
 use App\Services\OidcException;
 use App\Services\OidcService;
+use App\Services\OidcUserResolver;
+use App\Services\UserEntitlement;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -136,7 +138,7 @@ class ClientOidcController extends Controller
      * Runs in the browser the client opened, so there is no console session
      * involved — everything needed was persisted when the flow started.
      */
-    public function browserCallback(Request $request, \App\Services\OidcUserResolver $resolver)
+    public function browserCallback(Request $request, OidcUserResolver $resolver)
     {
         $pending = OidcAuthRequest::query()
             ->where('state', (string) $request->query('state', ''))
@@ -175,6 +177,12 @@ class ClientOidcController extends Controller
         }
 
         $user = $outcome['user'];
+
+        if (! UserEntitlement::canConnect($user)) {
+            $this->logAttempt($pending, $user->username, false);
+
+            return $this->fail($pending, __('messages.account_outside_validity'));
+        }
 
         $token = ClientToken::issue($user, [
             'id' => $pending->device_id,

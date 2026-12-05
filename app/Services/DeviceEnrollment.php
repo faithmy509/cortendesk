@@ -89,6 +89,8 @@ class DeviceEnrollment
             return null;
         }
 
+        $quotaError = UserEntitlement::assignmentError($user);
+
         if ($device === null) {
             try {
                 $device = Device::create(['rustdesk_id' => $id] + self::defaultsForNew([
@@ -96,8 +98,13 @@ class DeviceEnrollment
                     // ask for sysinfo, so a client that does send it fills it.
                     'uuid' => (string) ($client['uuid'] ?? ''),
                     'os' => (string) ($client['os'] ?? ''),
-                    'status' => Device::approvalGateEnabled() ? Device::STATUS_PENDING : Device::STATUS_ACTIVE,
-                    'user_id' => $user->id,
+                    // A device that cannot be owned is quarantined even when
+                    // the global approval gate is off: no owner means no
+                    // entitlement, so it must not be admitted to the fleet.
+                    'status' => ($quotaError !== null || Device::approvalGateEnabled())
+                        ? Device::STATUS_PENDING
+                        : Device::STATUS_ACTIVE,
+                    'user_id' => $quotaError === null ? $user->id : null,
                     'registered_ip' => $ip,
                 ]));
             } catch (UniqueConstraintViolationException) {
@@ -162,6 +169,11 @@ class DeviceEnrollment
 
         $changes = ['status' => Device::STATUS_ACTIVE];
         if ($device->user_id === null) {
+            // Quota is checked here as well so the "device registered first,
+            // user signed in later" path cannot exceed the account's limit.
+            if (UserEntitlement::assignmentError($user) !== null) {
+                return false;
+            }
             $changes['user_id'] = $user->id;
         }
         $device->update($changes);

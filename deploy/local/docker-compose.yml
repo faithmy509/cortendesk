@@ -1,0 +1,26 @@
+services:
+  cortendesk:
+    image: ghcr.io/marcpope/cortendesk:1.23.2
+    container_name: cortendesk
+    ports:
+      - "8080:8080"
+      - "21115:21115"
+      - "21116:21116"
+      - "21116:21116/udp"
+      - "21117:21117"
+      # 21118/21119 stay internal; the container's nginx bridges /ws/id and /ws/relay.
+    environment:
+      APP_URL: ${APP_URL:?set APP_URL in .env}
+      CORTENDESK_ADMIN_USER: ${CORTENDESK_ADMIN_USER:-admin}
+      CORTENDESK_ADMIN_PASSWORD: ${CORTENDESK_ADMIN_PASSWORD:?set a strong password in .env}
+      CORTENDESK_UPDATE_CHECK: "false"
+    volumes:
+      - cortendesk-data:/data
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    restart: unless-stopped
+
+volumes:
+  cortendesk-data:

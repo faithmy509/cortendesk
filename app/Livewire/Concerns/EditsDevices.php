@@ -7,6 +7,7 @@ use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\Strategy;
 use App\Models\User;
+use App\Services\UserEntitlement;
 
 /**
  * The Add / Edit device modal, shared by the device list and the device
@@ -87,6 +88,21 @@ trait EditsDevices
             $this->addError('formGroupId', __('messages.pick_accessible_group'));
 
             return;
+        }
+
+        // Enforce the target user's device quota before any write. Keeping the
+        // current owner never consumes additional quota.
+        $targetUserId = (int) ($data['formUserId'] ?? 0) ?: null;
+        $currentOwnerId = $this->editingId
+            ? (int) $this->scopedDevice((int) $this->editingId)->user_id
+            : null;
+        if ($targetUserId !== null && $targetUserId !== $currentOwnerId) {
+            $target = User::findOrFail($targetUserId);
+            if (($error = UserEntitlement::assignmentError($target)) !== null) {
+                $this->addError('formUserId', $error);
+
+                return;
+            }
         }
 
         $attributes = [

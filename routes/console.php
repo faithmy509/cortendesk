@@ -32,6 +32,10 @@ Schedule::command('cortendesk:prune-invitations')->dailyAt('04:20');
 // this drives what the dashboard reports as happening right now.
 Schedule::command('cortendesk:close-stale-sessions')->everyFiveMinutes()->withoutOverlapping(30, $releaseOnSignals);
 
+// Entitlement: end sessions whose owner's service window has closed. Every
+// minute because the window boundary is a hard cutoff agreed with the customer.
+Schedule::command('cortendesk:enforce-user-validity')->everyMinute()->withoutOverlapping(30, $releaseOnSignals);
+
 // Presence transitions for configurable Apprise notifications.
 Schedule::command('cortendesk:check-device-notifications')->everyMinute()->withoutOverlapping(10, $releaseOnSignals);
 

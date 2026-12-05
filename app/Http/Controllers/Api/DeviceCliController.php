@@ -13,6 +13,7 @@ use App\Models\Strategy;
 use App\Models\Tag;
 use App\Models\User;
 use App\Services\DeviceEnrollment;
+use App\Services\UserEntitlement;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Crypt;
@@ -158,7 +159,12 @@ class DeviceCliController extends Controller
         // the approval gate, and approves any device the gate had quarantined.
         $device->status = Device::STATUS_ACTIVE;
 
-        if ($userChange !== null) {
+        if ($userChange !== null && $userChange !== $device->user_id) {
+            $target = User::findOrFail($userChange);
+            $error = UserEntitlement::assignmentError($target);
+            if ($error !== null) {
+                return $this->message($error, 422);
+            }
             $device->user_id = $userChange;
         }
         if ($groupChange !== null) {

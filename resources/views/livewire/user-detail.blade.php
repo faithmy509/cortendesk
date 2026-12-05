@@ -72,6 +72,15 @@
                         <div class="rd-def"><dt>{{ __('common.created') }}</dt>
                             <dd><span title="{{ $user->created_at }}">{{ $user->created_at?->format('Y-m-d') ?? '—' }}</span></dd>
                         </div>
+                        <div class="rd-def"><dt>{{ __('users.device_limit') }}</dt>
+                            <dd>{{ \App\Services\UserEntitlement::deviceLimit($user) }}</dd>
+                        </div>
+                        <div class="rd-def"><dt>{{ __('users.valid_from') }}</dt>
+                            <dd><span title="{{ $user->valid_from }}">{{ $user->valid_from?->format('Y-m-d H:i') ?? '—' }}</span></dd>
+                        </div>
+                        <div class="rd-def"><dt>{{ __('users.valid_until') }}</dt>
+                            <dd><span title="{{ $user->valid_until }}">{{ $user->valid_until?->format('Y-m-d H:i') ?? '—' }}</span></dd>
+                        </div>
                         @if ($canSignIns)
                             <div class="rd-def"><dt>{{ __('users.last_sign_in') }}</dt>
                                 <dd>

@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
-use App\Support\Label;
 use App\Models\ClientToken;
 use App\Models\Device;
 use App\Models\DeviceShare;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Label;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
@@ -80,6 +80,13 @@ class ServerLink
         $incomingOnly = [];
 
         Device::query()->approved()
+            // An owner outside its service window must not be admitted.
+            // Unowned devices keep the legacy behaviour: the operator can
+            // still approve and use them before assigning an owner.
+            ->where(function ($q) {
+                $q->whereNull('user_id')
+                    ->orWhereHas('user', fn ($u) => $u->entitled());
+            })
             ->select(['id', 'rustdesk_id', 'can_initiate'])
             ->orderBy('id')
             ->chunk(2000, function ($devices) use (&$allow, &$incomingOnly) {
@@ -94,6 +101,7 @@ class ServerLink
 
         $tokens = [];
         ClientToken::query()
+            ->whereHas('user', fn ($u) => $u->entitled())
             ->whereNotNull('device_id')->where('device_id', '!=', '')
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->orderBy('id')

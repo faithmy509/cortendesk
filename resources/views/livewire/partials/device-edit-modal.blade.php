@@ -38,12 +38,13 @@
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">{{ __('devices.owner') }}</label>
-                                <select class="form-select" wire:model="formUserId">
+                                <select class="form-select @error('formUserId') is-invalid @enderror" wire:model="formUserId">
                                     <option value="0">{{ __('devices.unassigned') }}</option>
                                     @foreach ($editorUsers as $u)
                                         <option value="{{ $u->id }}">{{ $u->username }}</option>
                                     @endforeach
                                 </select>
+                                @error('formUserId') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                         </div>
                         <div class="mb-3">
