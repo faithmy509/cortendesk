@@ -1,0 +1,13 @@
+services:
+  billing:
+    build: .
+    image: cortendesk-billing:latest
+    container_name: cortendesk-billing
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    volumes:
+      - ./data:/app/data
+      - ./config.php:/app/config.php:ro
+    environment:
+      TZ: Asia/Shanghai
