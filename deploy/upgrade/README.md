@@ -76,6 +76,79 @@ bash diagnose.sh <用户名>  # 额外打印该用户的有效期、canConnect�
 - **管理员密码登不上**：检查第 2 步迁移后的 `.env`，`OURDESK_ADMIN_PASSWORD` 是否与原 `CORTENDESK_ADMIN_PASSWORD` 一致；必要时用 `.env.before-brand-<时间戳>` 核对。
 - **视图缓存未刷新**：`docker exec ourdesk php artisan optimize:clear && cd ~/cortendesk-trial && docker-compose restart ourdesk`。
 
+## 第 5 步（可选）：域名 + HTTPS
+
+域名已备案并做好 A 记录指向服务器后，用一键脚本配 HTTPS。控制台和 Web 客户端走 `https://域名`，浏览器才能用 WebCodecs 硬件解码；原生客户端登录/地址簿也走同一 HTTPS 域名，避免混合内容拦截。
+
+**前提**：域名备案通过、A 记录指向本机、云安全组放行 80/443（80 用于 Caddy 自动申请证书）。
+
+**先看 80/443 是不是空的**（服务器上常已有 nginx 或宝塔面板占着）：
+
+```bash
+ss -ltnp | grep -E ':(80|443)[[:space:]]'
+```
+
+- **没有输出** → 用下面的 `setup-https.sh`（Caddy 方案，最简单）。
+- **有输出** → 看那个 nginx 有没有在跑别的站点：
+  - 还跑着别的站点，不能停 → 用 `setup-https-nginx.sh`（复用现有 nginx，不动其他站点）。
+  - 没在跑别的站点 → `sudo systemctl stop nginx && sudo systemctl disable nginx`，再用 `setup-https.sh`。
+
+```bash
+# 上传脚本（一次性）
+scp E:/frp_net/cortendesk/deploy/upgrade/setup-https.sh <user>@<server>:~/cortendesk-trial/
+
+# 服务器执行，参数传你的域名
+cd ~/cortendesk-trial
+bash setup-https.sh rd.example.com
+```
+
+脚本依次做 5 件事：检查域名解析和 80/443 → apt 装 Caddy 并写反代（`127.0.0.1:8080`，透传 WebSocket、设置 `X-Forwarded-Proto`）→ 备份并改 `.env` 的 `APP_URL=https://域名` → `up -d --force-recreate` 让 entrypoint 重推 ID/中继域名 → 等 `https://域名/health/live` 返回 200。
+
+完成后客户端这样填：
+
+| 字段 | 原生模式值 | WebSocket 模式值 |
+| --- | --- | --- |
+| ID 服务器 | `rd.example.com:21116` | `rd.example.com`（不带端口） |
+| 中继服务器 | `rd.example.com:21117` | **留空**（hbbs 自动下发 `wss://域名/ws/relay`） |
+| API 服务器 | `https://rd.example.com` | `https://rd.example.com` |
+| 使用 WebSocket | 关 | **开** |
+| Key | 控制台 Settings → Server 复制，不变 | 同左 |
+
+原生模式安全组放行 21115-21117（21116 需 TCP + UDP）；WebSocket 模式只走 443，2111x 端口不用对外开。中继服务器是 RustDesk 原生字段，只认 `域名:端口` 或域名，不要填 `https://` / `wss://`。
+
+**几点说明**：
+
+- ID/中继服务器是 RustDesk 原生协议，不能直接写 `https://`。写域名可以；想只走 443 就在客户端开 WebSocket，你这套 nginx 已桥接 `/ws/id`、`/ws/relay` 到 hbbs 的 21118/21119（容器内，不对公网暴露）。
+- 若 `.env` 里显式设了 `OURDESK_ID_SERVER` / `OURDESK_RELAY_SERVER`，它们**不会**随 `APP_URL` 自动变域名，脚本会提醒你手动改成 `域名:21116` / `域名:21117`。没设就不用管。
+- 用 Cloudflare 等从公网 IP 回源的代理时，要在 `.env` 加 `TRUSTED_PROXIES=<代理IP段>`；同机 Caddy 走 127.0.0.1，默认已信任，无需配置。
+- HTTPS 稳定后建议把安全组的 8080 对公网关掉，只留 127.0.0.1 给反代用。
+
+回滚 HTTPS（不动品牌升级和数据）：
+
+```bash
+cd ~/cortendesk-trial
+bash setup-https.sh --rollback
+```
+
+它会还原 `.env` 和 Caddyfile 的备份并重建容器。
+
+### 80/443 被 nginx 占用（宝塔面板等）
+
+如果那个 nginx 还在跑别的站点、不能停，改用复用 nginx 的脚本——它用 certbot webroot 申请证书，只新增一个独立的 ourdesk 站点配置，不动现有站点：
+
+```bash
+scp E:/frp_net/cortendesk/deploy/upgrade/setup-https-nginx.sh <user>@<server>:~/cortendesk-trial/
+cd ~/cortendesk-trial && bash setup-https-nginx.sh rd.example.com
+```
+
+自动探测配置目录：标准 nginx 用 `/etc/nginx/conf.d/ourdesk-https.conf`，宝塔面板用 `/www/server/panel/vhost/nginx/ourdesk-https.conf`（也可用 `NGINX_CONF=/完整路径` 指定）。脚本会：certbot webroot 签证书 → 写 443 SSL 反代（`X-Forwarded-Proto: https` + `/ws/id`、`/ws/relay` WebSocket 透传）→ 改 `APP_URL` → 重建容器 → 验证。
+
+**主站已占域名时，用它的子域名最稳妥**：例如主站是 `example.com`，给 OurDesk 用 `ourdesk.example.com`——只需加一条 A 记录指向本机，证书独立签发，主站完全不受影响。不要复用主域名本身（两个 443 server 块抢同一 `server_name` 会冲突）。脚本有两道护栏：目标配置文件若已存在且不是本脚本生成的会拒绝覆盖；域名若已被别的 `server_name` 占用会直接报错退出，不会写坏现有站点。
+
+证书续期由 certbot 的 systemd timer 自动处理；回滚用 `bash setup-https-nginx.sh --rollback`。
+
+品牌版回滚仍用下面这节。
+
 ## 回滚
 
 ```bash

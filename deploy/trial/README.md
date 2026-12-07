@@ -195,10 +195,48 @@ bash check.sh <公网IP>
 
   注意：如果那个旧 `rustdesk-server` 上已经有真实设备，删掉后设备需要重新配置 Key；想平滑迁移就先把它的密钥对拷到 OurDesk 数据卷的 `/data/rustdesk/` 下。
 
-## 9. 后面接域名和 HTTPS
+## 9. 域名 + HTTPS
 
-现在用公网 IP + HTTP，原生客户端完全正常，只是浏览器 Web 客户端的视频会走 H.264 兼容模式。等你有域名后：
+现在用公网 IP + HTTP，原生客户端完全正常，只是浏览器 Web 客户端的视频会走 H.264 兼容模式（WebCodecs 要求安全上下文）。域名备案并通过 A 记录指向本机后，建议切 HTTPS：
 
-1. 把 `APP_URL` 改成 `https://你的域名`。
-2. 在前面加 Caddy/nginx 反代到 8080，并透传 WebSocket Upgrade。
-3. 客户端可以改成 ID 服务器填域名（不带端口），打开「使用 WebSocket」，只走 443。
+1. 云安全组放行 80/443（80 给 Caddy 自动申请证书）。先确认 80/443 是否被占用：
+
+   ```bash
+   ss -ltnp | grep -E ':(80|443)[[:space:]]'
+   ```
+
+   - 无输出 → 用 `setup-https.sh`（Caddy）。
+   - 被 nginx/宝塔占用且还跑着别的站点 → 改用 `setup-https-nginx.sh`（复用现有 nginx，不停别的服务）：
+     ```bash
+     scp E:/frp_net/cortendesk/deploy/upgrade/setup-https-nginx.sh ubuntu@<server>:~/cortendesk-trial/
+     cd ~/cortendesk-trial && bash setup-https-nginx.sh outdesk.example.com
+     ```
+     主站已占域名时用它的子域名（如主站 `example.com` → OurDesk 用 `ourdesk.example.com`），加一条 A 记录即可，主站不受影响；脚本会拒绝覆盖非本脚本生成的 nginx 配置，也不会抢已被占用的 `server_name`。
+   - 被占用但没跑别的站点 → `sudo systemctl stop nginx && sudo systemctl disable nginx`，再用 `setup-https.sh`。
+2. 在 `~/cortendesk-trial` 执行一键脚本，参数传你的域名：
+
+   ```bash
+   scp E:/frp_net/cortendesk/deploy/upgrade/setup-https.sh ubuntu@<server>:~/cortendesk-trial/
+   cd ~/cortendesk-trial && bash setup-https.sh rd.example.com
+   ```
+
+   脚本会装 Caddy、写反代到 `127.0.0.1:8080` 并透传 WebSocket、把 `.env` 的 `APP_URL` 改成 `https://rd.example.com`、重建容器、验证 `https://rd.example.com/health/live`。
+
+3. 客户端填写：
+
+   | 字段 | 原生模式值 | WebSocket 模式值 |
+   | --- | --- | --- |
+   | ID 服务器 | `rd.example.com:21116` | `rd.example.com`（不带端口） |
+   | 中继服务器 | `rd.example.com:21117` | **留空**（hbbs 自动下发 `wss://域名/ws/relay`） |
+   | API 服务器 | `https://rd.example.com` | `https://rd.example.com` |
+   | 使用 WebSocket | 关 | **开** |
+   | Key | 控制台 Settings → Server 复制，不变 | 同左 |
+
+   原生模式安全组放行 21115-21117（21116 需 TCP + UDP）；WebSocket 模式只走 443。中继服务器是原生字段，只认 `域名:端口` 或域名，不要填 `https://` / `wss://`。
+
+**注意**：
+
+- ID/中继服务器是 RustDesk 原生协议，不能直接写 `https://`。填域名可以；只走 443 要开客户端的 WebSocket 模式（nginx 已桥接 `/ws/id`、`/ws/relay`）。
+- API 服务器必须和控制台同协议同域名，否则 HTTPS 页面会被浏览器拦截成混合内容。
+- 回滚：`bash setup-https.sh --rollback`（只还原域名和 APP_URL，不动数据）。
+- 更多细节见 `deploy/upgrade/README.md` 第 5 步。
