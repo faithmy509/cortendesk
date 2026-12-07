@@ -30,6 +30,24 @@ log()  { echo "[info] $*"; }
 warn() { echo "[warn] $*"; }
 die()  { echo "[error] $*" >&2; exit 1; }
 
+# HTTPS 接管公网访问后，把 8080 端口绑定收紧到本机（Caddy 反代仍走 127.0.0.1:8080）。
+tighten_8080() {
+    local f="$TRIAL/docker-compose.yml"
+    [ -f "$f" ] || { warn "找不到 $f，跳过 8080 收紧"; return; }
+    if grep -qE '^[[:space:]]*-[[:space:]]*"127\.0\.0\.1:8080:8080"' "$f"; then
+        log "8080 已绑定本机，无需改动"
+        return
+    fi
+    if grep -qE '^[[:space:]]*-[[:space:]]*"8080:8080"' "$f"; then
+        cp -a "$f" "$f.before-localhost-${STAMP}"
+        sed -i -E 's|^([[:space:]]*-[[:space:]]*)"8080:8080"|\1"127.0.0.1:8080:8080"|' "$f"
+        log "8080 已收紧为本机绑定（备份：$f.before-localhost-${STAMP}）"
+        log "记得在云安全组关闭 8080 入站规则"
+    else
+        warn "未在 compose 里找到标准的 8080:8080 映射，请手动检查 $f"
+    fi
+}
+
 # --- 部署目录探测（与 deploy.sh 一致，避免挂到新空卷） ------------------------
 if [ -n "${TRIAL_DIR:-}" ]; then
     TRIAL="$TRIAL_DIR"
@@ -72,6 +90,12 @@ if [ "${1:-}" = "--rollback" ]; then
     fi
     $SUDO systemctl restart caddy 2>/dev/null || warn "caddy 重启失败，请手动检查"
 
+    # 还原 8080 端口绑定为对公网开放（回到配 HTTPS 前的状态）
+    PORT_BAK="$(ls -1t "$TRIAL"/docker-compose.yml.before-localhost-* 2>/dev/null | head -1 || true)"
+    if [ -n "$PORT_BAK" ]; then
+        cp -a "$PORT_BAK" "$TRIAL/docker-compose.yml"
+        log "已还原 docker-compose.yml 端口绑定：$PORT_BAK"
+    fi
     cd "$TRIAL"
     $COMPOSE up -d --force-recreate
     log "回滚完成，容器已重建。原 APP_URL：$(grep '^APP_URL=' "$TRIAL/.env" || true)"
@@ -198,6 +222,9 @@ if ! grep -q '^TRUSTED_PROXIES=' "$TRIAL/.env"; then
 else
     log "TRUSTED_PROXIES=$(grep '^TRUSTED_PROXIES=' "$TRIAL/.env" | cut -d= -f2-)"
 fi
+
+# 收紧 8080：反代仍走 127.0.0.1:8080，但公网不再直达容器
+tighten_8080
 
 # --- 4. 重建容器 -------------------------------------------------------------
 echo
