@@ -238,6 +238,7 @@ bash check.sh <公网IP>
 
 - ID/中继服务器是 RustDesk 原生协议，不能直接写 `https://`。填域名可以；只走 443 要开客户端的 WebSocket 模式（nginx 已桥接 `/ws/id`、`/ws/relay`）。
 - API 服务器必须和控制台同协议同域名，否则 HTTPS 页面会被浏览器拦截成混合内容。
+- 证书自动续期：certbot systemd timer 在到期前 30 天续期，脚本已装 deploy hook 续期后自动 reload nginx。自检：`sudo certbot certificates`、`sudo certbot renew --dry-run`、`systemctl list-timers | grep certbot`。
 - HTTPS 稳定后收紧 8080：脚本会把 compose 的 `8080:8080` 改成 `127.0.0.1:8080:8080`（反代仍走本机 8080），你还要在云安全组关掉 8080 入站。**不能直接删 8080 映射**，否则反代访问不到容器。回滚会自动还原端口绑定。
 - 回滚：`bash setup-https.sh --rollback` / `bash setup-https-nginx.sh --rollback`（还原域名、APP_URL 和端口绑定，不动数据）。
 - 更多细节见 `deploy/upgrade/README.md` 第 5 步。

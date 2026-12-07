@@ -217,6 +217,23 @@ CERT_DIR="/etc/letsencrypt/live/$DOMAIN"
 $SUDO test -f "$CERT_DIR/fullchain.pem" || die "证书未生成：$CERT_DIR/fullchain.pem"
 log "证书已生成：$CERT_DIR"
 
+# certbot 续期只更新证书文件，nginx 不 reload 就仍用内存里的旧证书，到期当天会断。
+# 装一个 deploy hook：每次成功续期后重载 nginx（幂等，不覆盖已有 hook）。
+HOOK_DIR="/etc/letsencrypt/renewal-hooks/deploy"
+HOOK="$HOOK_DIR/ourdesk-nginx-reload.sh"
+$SUDO mkdir -p "$HOOK_DIR"
+if [ ! -e "$HOOK" ]; then
+    $SUDO tee "$HOOK" >/dev/null <<'HOOKEOF'
+#!/bin/sh
+# OurDesk: reload nginx after certbot renews the certificate.
+systemctl reload nginx 2>/dev/null || /etc/init.d/nginx reload 2>/dev/null || /usr/sbin/nginx -s reload 2>/dev/null || true
+HOOKEOF
+    $SUDO chmod +x "$HOOK"
+    log "已安装证书续期 hook：$HOOK（续期后自动 reload nginx）"
+else
+    log "续期 hook 已存在：$HOOK（保留原样）"
+fi
+
 # --- 3. 写完整的 443 反代配置 ------------------------------------------------
 echo
 echo "[3/5] 写 443 反代配置（WebSocket + X-Forwarded-Proto）"
@@ -347,5 +364,8 @@ echo "            或 $DOMAIN + 勾选「使用 WebSocket」（只走 443）"
 echo "  中继服务器 : $DOMAIN:21117   （原生模式）；WebSocket 模式留空"
 echo "  Key        : 控制台 Settings → Server 复制，不变"
 echo
-echo "证书续期：certbot 已装 systemd timer，用 systemctl list-timers | grep certbot 查看。"
+echo "证书续期：certbot systemd timer 自动续期（到期前 30 天），并已装 deploy hook 自动 reload nginx。"
+echo "  预览续期时间：sudo certbot certificates"
+echo "  模拟续期自检：sudo certbot renew --dry-run"
+echo "  查看 timer   ：systemctl list-timers | grep certbot"
 echo "回滚：cd $TRIAL && bash setup-https-nginx.sh --rollback"

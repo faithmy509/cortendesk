@@ -145,7 +145,15 @@ cd ~/cortendesk-trial && bash setup-https-nginx.sh rd.example.com
 
 **主站已占域名时，用它的子域名最稳妥**：例如主站是 `example.com`，给 OurDesk 用 `ourdesk.example.com`——只需加一条 A 记录指向本机，证书独立签发，主站完全不受影响。不要复用主域名本身（两个 443 server 块抢同一 `server_name` 会冲突）。脚本有两道护栏：目标配置文件若已存在且不是本脚本生成的会拒绝覆盖；域名若已被别的 `server_name` 占用会直接报错退出，不会写坏现有站点。
 
-证书续期由 certbot 的 systemd timer 自动处理；回滚用 `bash setup-https-nginx.sh --rollback`。
+**证书续期**：certbot 的 systemd timer 会在**到期前 30 天**自动续期（Let's Encrypt 证书 90 天有效期）。脚本还装了 deploy hook `/etc/letsencrypt/renewal-hooks/deploy/ourdesk-nginx-reload.sh`，续期后自动 reload nginx——否则证书文件更新了但 nginx 仍用内存里的旧证书，到期当天会断。可随时提前自检：
+
+```bash
+sudo certbot certificates                  # 看当前证书有效期
+sudo certbot renew --dry-run               # 模拟续期，不真正签发
+systemctl list-timers | grep certbot       # 看 timer 下次触发时间
+```
+
+回滚用 `bash setup-https-nginx.sh --rollback`。
 
 品牌版回滚仍用下面这节。
 
