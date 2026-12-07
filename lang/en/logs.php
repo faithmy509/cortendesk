@@ -45,7 +45,7 @@ return [
     'path_relay_hint' => 'Carried by this server\'s relay: :size.',
     'path_relay_requested_hint' => 'Set up through a relay. This server\'s relay did not report it.',
     'path_unknown' => 'Unknown',
-    'path_unknown_hint' => 'Not reported. Needs RustDesk 1.5 on the device and CortenDesk Server 1.3.0. Direct IP access is never reported.',
+    'path_unknown_hint' => 'Not reported. Needs RustDesk 1.5 on the device and OurDesk Server 1.3.0. Direct IP access is never reported.',
     'result' => 'Result',
     'rows_per_page' => 'Rows per page',
     'search_device_id_from_ip' => 'Search device ID, from, IP, note…',

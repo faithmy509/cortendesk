@@ -158,7 +158,7 @@ return [
     'release_id_not_found' => 'El servidor de ID no tiene registro de :id; ya está libre.',
     'release_id_released' => 'ID :id liberado. Ya puede registrarlo un equipo.',
     'release_id_released_online' => 'ID :id liberado. El equipo que lo usaba estaba en línea y lo recuperará si sigue en marcha.',
-    'release_id_unavailable' => 'No se pudo contactar con el servidor de ID. Liberar un ID requiere el servidor incluido con CortenDesk, versión 1.4.0 o posterior.',
+    'release_id_unavailable' => 'No se pudo contactar con el servidor de ID. Liberar un ID requiere el servidor incluido con OurDesk, versión 1.4.0 o posterior.',
     'remove_from_book' => 'Quitar de :book',
     'remove_from_this_address_book' => 'Quitar de este directorio',
     'remove_this_device_from_book' => '¿Quitar este dispositivo de :book?',

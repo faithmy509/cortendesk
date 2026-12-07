@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Route;
 | - New-AB mutations signal success with an EMPTY 200 body.
 */
 
-Route::get('/version', fn () => response(config('cortendesk.api_version')));
+Route::get('/version', fn () => response(config('ourdesk.api_version')));
 
 // ---- Tokenless (rate-limited) ------------------------------------------
 // Every throttle here carries its own prefix. Unnamed limits all key on the
@@ -98,11 +98,11 @@ Route::middleware('auth:client')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Server link (CortenDesk Server 1.1.0+)
+| Server link (OurDesk Server 1.1.0+)
 |--------------------------------------------------------------------------
 | Called by hbbs and hbbr, not by clients: hbbs pulls the device policy and
 | reports LAN addresses, hbbr reports the sessions it relays.
-| Bearer = CORTENDESK_SERVER_SECRET. Spec: docs/server-link.md.
+| Bearer = OURDESK_SERVER_SECRET. Spec: docs/server-link.md.
 */
 Route::middleware([VerifyServerSecret::class, 'throttle:600,1,server-link'])
     ->prefix('server')

@@ -45,7 +45,7 @@ return [
     'path_relay_hint' => 'Przesłane przez przekaźnik tego serwera: :size.',
     'path_relay_requested_hint' => 'Zestawione przez przekaźnik. Przekaźnik tego serwera jej nie zgłosił.',
     'path_unknown' => 'Nieznana',
-    'path_unknown_hint' => 'Nie zgłoszono. Wymaga RustDesk 1.5 na urządzeniu i CortenDesk Server 1.3.0. Bezpośredni dostęp przez IP nigdy nie jest zgłaszany.',
+    'path_unknown_hint' => 'Nie zgłoszono. Wymaga RustDesk 1.5 na urządzeniu i OurDesk Server 1.3.0. Bezpośredni dostęp przez IP nigdy nie jest zgłaszany.',
     'result' => 'Wynik',
     'rows_per_page' => 'Wierszy na stronę',
     'search_device_id_from_ip' => 'Szukaj ID urządzenia, źródła, IP, notatki…',

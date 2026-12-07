@@ -1,12 +1,8 @@
 <?php
 
-use App\Models\User;
-
-it('shows the sponsor link in the sidebar to every signed-in user', function (bool $admin) {
-    $user = $admin ? User::factory()->admin()->create() : User::factory()->create();
-
-    $this->actingAs($user)->get('/')
+it('does not show a sponsor link in the sidebar', function () {
+    $this->actingAs(\App\Models\User::factory()->create())->get('/')
         ->assertOk()
-        ->assertSee('https://cortendesk.com/sponsor', false)
-        ->assertSee(__('nav.sponsor_cortendesk'));
-})->with(['admin' => true, 'regular user' => false]);
+        ->assertDontSee('https://cortendesk.com/sponsor', false)
+        ->assertDontSee('sponsor_ourdesk');
+});

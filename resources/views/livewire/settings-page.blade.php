@@ -55,7 +55,7 @@
     @endphp
     {{-- The label stays visible at every width. Six tabs do not fit across a
          390px screen, but .rd-tabbar is a horizontal scroller (section 17 of
-         cortendesk.css) so the strip slides instead of wrapping — and six
+         ourdesk.css) so the strip slides instead of wrapping — and six
          unlabelled icons, two of them shields, are not a navigation. Livewire
          morphs this list rather than replacing it, so the scroll position
          survives a tab change. --}}
@@ -191,7 +191,7 @@
                                     @php $linkTone = $serverLink['ok'] === true ? 'text-success' : ($serverLink['ok'] === false ? 'text-danger' : 'text-muted'); @endphp
                                     <div class="form-text {{ $linkTone }}" id="server-link-status">
                                         <i class="{{ $serverLink['ok'] === false ? 'ri-error-warning-line' : 'ri-link' }} me-1"></i>{{ __('settings.id_server_link_note', ['note' => \App\Services\ServerLink::translatedNote($serverLink)]) }}
-                                        @if ($serverLink['ok'] === false) {{ __('settings.needs_cortendesk_server_1_1') }} @endif
+                                        @if ($serverLink['ok'] === false) {{ __('settings.needs_ourdesk_server_1_1') }} @endif
                                     </div>
                                 </div>
                                 <button type="submit" class="btn btn-primary" @disabled(! $canManageSettings)><i class="ri-save-line me-1"></i>{{ __('settings.save_settings') }}</button>
@@ -606,7 +606,7 @@
                                     </div>
                                     <div class="form-text">
                                         {{ __('settings.turns_away_passwords_on_console') }}
-                                        <code>CORTENDESK_OIDC_DISABLED=true</code> {{ __('settings.in_file') }} <code>.env</code> {{ __('settings.forces_it_off_from_shell') }}
+                                        <code>OURDESK_OIDC_DISABLED=true</code> {{ __('settings.in_file') }} <code>.env</code> {{ __('settings.forces_it_off_from_shell') }}
                                     </div>
                                 </div>
 
@@ -787,7 +787,7 @@
                                            autocomplete="off" data-1p-ignore data-lpignore="true"
                                            placeholder="{{ $appriseEndpointSet ? __('settings.stored_leave_blank_to_keep') : 'https://apprise.example.com' }}">
                                     @error('appriseEndpoint')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                                    <div class="form-text">{{ __('settings.base_url_only_cortendesk_appends') }} <code>/notify</code>.</div>
+                                    <div class="form-text">{{ __('settings.base_url_only_ourdesk_appends') }} <code>/notify</code>.</div>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">{{ __('settings.delivery_mode') }}</label>
@@ -936,7 +936,7 @@
                         </div>
                         <div class="card-body">
                             <dl class="rd-deflist">
-                                <div class="rd-def"><dt>{{ __('common.cortendesk') }}</dt><dd class="rd-mono">v{{ config('cortendesk.api_version') }}</dd></div>
+                                <div class="rd-def"><dt>{{ __('common.ourdesk') }}</dt><dd class="rd-mono">v{{ config('ourdesk.api_version') }}</dd></div>
                                 <div class="rd-def"><dt>{{ __('settings.laravel') }}</dt><dd class="rd-mono">{{ app()->version() }}</dd></div>
                                 <div class="rd-def"><dt>{{ __('settings.php') }}</dt><dd class="rd-mono">{{ PHP_VERSION }}</dd></div>
                             </dl>

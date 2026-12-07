@@ -93,7 +93,7 @@ export const DEFAULT_PREFS: Readonly<SessionPrefs> = Object.freeze({
   hideSuggestions: true,
 });
 
-export const PREFS_KEY = 'cortendesk.rdprefs.v1';
+export const PREFS_KEY = 'ourdesk.rdprefs.v1';
 
 type PrefsStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 

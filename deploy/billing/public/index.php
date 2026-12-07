@@ -12,10 +12,10 @@ declare(strict_types=1);
  * 除 /health 外，所有请求需带请求头 X-Api-Key: <config.api_key>
  */
 require dirname(__DIR__).'/src/OrderStore.php';
-require dirname(__DIR__).'/src/CortenDeskClient.php';
+require dirname(__DIR__).'/src/OurDeskClient.php';
 require dirname(__DIR__).'/src/FulfillmentService.php';
 
-use Billing\CortenDeskClient;
+use Billing\OurDeskClient;
 use Billing\FulfillmentService;
 use Billing\OrderStore;
 
@@ -61,7 +61,7 @@ if (! is_string($key) || $key === '' || ! hash_equals((string) ($config['api_key
 
 try {
     $store = new OrderStore(dirname(__DIR__).'/data/billing.sqlite');
-    $client = new CortenDeskClient($config['admin_api'] ?? []);
+    $client = new OurDeskClient($config['admin_api'] ?? []);
     $service = new FulfillmentService($config, $store, $client);
 
     if ($path === '/fulfill' && $method === 'POST') {

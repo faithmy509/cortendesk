@@ -5,7 +5,7 @@ import { sodiumReady, decodeB64, signOpen, sealSymmetricKey, buildNonce, StreamC
 
 const ZERO24 = new Uint8Array(24);
 const KEY = new Uint8Array(32).map((_, i) => i * 7 + 1);
-const MSG = new TextEncoder().encode('cortendesk stream frame');
+const MSG = new TextEncoder().encode('ourdesk stream frame');
 
 beforeAll(async () => {
   await sodiumReady();

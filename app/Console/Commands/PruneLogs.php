@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  */
 class PruneLogs extends Command
 {
-    protected $signature = 'cortendesk:prune-logs {--days= : Override the configured retention window}';
+    protected $signature = 'ourdesk:prune-logs {--days= : Override the configured retention window}';
 
     protected $description = 'Prune audit logs older than the configured retention window';
 
@@ -34,7 +34,7 @@ class PruneLogs extends Command
     {
         $days = $this->option('days') !== null
             ? (int) $this->option('days')
-            : (int) (Setting::get('log_retention_days', (string) config('cortendesk.log_retention_days')) ?: 0);
+            : (int) (Setting::get('log_retention_days', (string) config('ourdesk.log_retention_days')) ?: 0);
 
         if ($days <= 0) {
             $this->info('Log retention is disabled (0 days) — nothing to prune.');

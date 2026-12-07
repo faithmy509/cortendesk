@@ -45,7 +45,7 @@ return [
     'path_relay_hint' => 'Transportée par le relais de ce serveur : :size.',
     'path_relay_requested_hint' => 'Établie via un relais. Le relais de ce serveur ne l\'a pas signalée.',
     'path_unknown' => 'Inconnu',
-    'path_unknown_hint' => 'Non signalé. Nécessite RustDesk 1.5 sur l\'appareil et CortenDesk Server 1.3.0. L\'accès IP direct n\'est jamais signalé.',
+    'path_unknown_hint' => 'Non signalé. Nécessite RustDesk 1.5 sur l\'appareil et OurDesk Server 1.3.0. L\'accès IP direct n\'est jamais signalé.',
     'result' => 'Résultat',
     'rows_per_page' => 'Lignes par page',
     'search_device_id_from_ip' => 'Rechercher ID d’appareil, origine, IP, note…',

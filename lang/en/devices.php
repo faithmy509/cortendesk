@@ -158,7 +158,7 @@ return [
     'release_id_not_found' => 'The ID server has no record of :id; it is already free.',
     'release_id_released' => 'ID :id released. A machine can now register it.',
     'release_id_released_online' => 'ID :id released. The machine using it was online and will take it back if it keeps running.',
-    'release_id_unavailable' => 'The ID server could not be reached. Releasing an ID needs the server bundled with CortenDesk, version 1.4.0 or later.',
+    'release_id_unavailable' => 'The ID server could not be reached. Releasing an ID needs the server bundled with OurDesk, version 1.4.0 or later.',
     'remove_from_book' => 'Remove from :book',
     'remove_from_this_address_book' => 'Remove from this address book',
     'remove_this_device_from_book' => 'Remove this device from :book?',

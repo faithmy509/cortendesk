@@ -35,7 +35,7 @@ return [
     'sign_in_page_preview' => 'Anteprima pagina di accesso',
     'stored_file_is_missing_from' => 'Il file salvato non è presente nel volume dei download. Caricalo di nuovo.',
     'that_file_was_rejected_before' => 'Il file è stato rifiutato prima del termine del caricamento, quasi sempre perché supera il limite di :mb MB.',
-    'then_upload_it_here_cortendesk' => ', poi caricalo qui. CortenDesk ricava la piattaforma dal nome del file e mostra l\'icona corrispondente nella pagina di accesso.',
+    'then_upload_it_here_ourdesk' => ', poi caricalo qui. OurDesk ricava la piattaforma dal nome del file e mostra l\'icona corrispondente nella pagina di accesso.',
     'up_to_mb_mb_platform' => 'Fino a :mb MB. La piattaforma qui sotto viene ricavata dal nome del file: cambiala se è sbagliata.',
     'upload' => 'Carica',
     'upload_build' => 'Carica build',

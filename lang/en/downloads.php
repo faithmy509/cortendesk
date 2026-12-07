@@ -35,7 +35,7 @@ return [
     'sign_in_page_preview' => 'Sign-in page preview',
     'stored_file_is_missing_from' => 'The stored file is missing from the downloads volume. Re-upload it.',
     'that_file_was_rejected_before' => 'That file was rejected before it finished uploading — almost always because it is bigger than the :mb MB limit.',
-    'then_upload_it_here_cortendesk' => ', then upload it here. CortenDesk reads the platform off the filename and shows the matching icon on the sign-in page.',
+    'then_upload_it_here_ourdesk' => ', then upload it here. OurDesk reads the platform off the filename and shows the matching icon on the sign-in page.',
     'up_to_mb_mb_platform' => 'Up to :mb MB. The platform below is filled in from the filename — change it if the guess is wrong.',
     'upload' => 'Upload',
     'upload_build' => 'Upload Build',

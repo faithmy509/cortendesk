@@ -1,4 +1,4 @@
-# 本机 Windows 部署 CortenDesk 全套（局域网测试）
+# 本机 Windows 部署 OurDesk 全套（局域网测试）
 
 目标：在 Windows 本机用 Docker Desktop 跑完整镜像（控制台 + hbbs + hbbr），局域网里的 Windows / Android 原生 RustDesk 客户端连上来测试。
 
@@ -24,7 +24,7 @@ docker compose version
 用**管理员身份**打开 PowerShell，执行：
 
 ```powershell
-cd E:\frp_net\cortendesk\deploy\local
+cd E:\frp_net\ourdesk\deploy\local
 powershell -ExecutionPolicy Bypass -File .\firewall.ps1
 ```
 
@@ -36,7 +36,7 @@ powershell -ExecutionPolicy Bypass -File .\firewall.ps1
 
 ```bash
 cd E:/frp_net/cortendesk/deploy/local
-CORTENDESK_ADMIN_PASSWORD='改成强密码' bash deploy.sh 192.168.128.87
+OURDESK_ADMIN_PASSWORD='改成强密码' bash deploy.sh 192.168.128.87
 ```
 
 脚本会生成 `.env`、拉镜像、启动容器。控制台：<http://192.168.128.87:8080>，账号 `admin` / 你设置的密码。
@@ -46,7 +46,7 @@ CORTENDESK_ADMIN_PASSWORD='改成强密码' bash deploy.sh 192.168.128.87
 ```bash
 curl http://192.168.128.87:8080/health/live
 curl http://192.168.128.87:8080/health/ready
-docker compose logs -f cortendesk
+docker compose logs -f ourdesk
 ```
 
 ## 4. 客户端配置
@@ -54,7 +54,7 @@ docker compose logs -f cortendesk
 拿到 Key：
 
 ```bash
-docker exec cortendesk cat /data/rustdesk/id_ed25519.pub
+docker exec ourdesk cat /data/rustdesk/id_ed25519.pub
 ```
 
 **Windows 客户端**（本机或局域网另一台 PC 都填同样值）：

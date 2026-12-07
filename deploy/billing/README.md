@@ -1,17 +1,17 @@
 # 自动发货中间层
 
-买家在淘宝付款后，由发卡平台/自动发货工具调用本服务，本服务在 CortenDesk 里建一个账号、设好有效期，再把账号密码作为发货内容返回。同一订单重复回调不会重复建号。
+买家在淘宝付款后，由发卡平台/自动发货工具调用本服务，本服务在 OurDesk 里建一个账号、设好有效期，再把账号密码作为发货内容返回。同一订单重复回调不会重复建号。
 
 ## 工作流
 
 1. 买家付款 → 淘宝自动发货工具把订单推给发卡平台（或工具自身）
 2. 发卡平台按「API 供货」模式，POST 到本服务的 `/fulfill`
 3. 本服务查 `order_no`：
-   - 新订单 → 生成账号密码 → 调 CortenDesk `POST /api/v1/users`（带有效期）→ 存订单映射 → 返回文案
+   - 新订单 → 生成账号密码 → 调 OurDesk `POST /api/v1/users`（带有效期）→ 存订单映射 → 返回文案
    - 老订单 → 直接返回第一次生成的账号密码（幂等）
 4. 发卡平台把返回的 `message` 发给买家
 
-## 一次性准备（在 CortenDesk 后台）
+## 一次性准备（在 OurDesk 后台）
 
 1. 用**超级管理员**登录控制台 → **Settings → API Tokens** → 新建 token
 2. 权限矩阵只给 `user` 勾 `rw`（读写），其余 `none`，过期时间留空或设很长
@@ -34,7 +34,7 @@ bash deploy.sh
 验证：
 ```bash
 curl http://127.0.0.1:8090/health
-docker logs --tail 50 cortendesk-billing
+docker logs --tail 50 ourdesk-billing
 ```
 
 ## 接口约定
@@ -88,14 +88,14 @@ docker logs --tail 50 cortendesk-billing
 ```json
 {"order_no": "TB202612060001", "reason": "七天无理由"}
 ```
-会调用 CortenDesk 的 disable 接口，立刻撤销该账号的客户端令牌和会话。
+会调用 OurDesk 的 disable 接口，立刻撤销该账号的客户端令牌和会话。
 
 ### GET /orders、GET /events?order_no=... — 排查用
 
 ## 配置要点
 
 - `api_key`：自己生成一串长随机串，发卡平台回调时带上，防止被人白嫖建号。
-- `admin_api.base_url`：同机 Docker 用 `http://host.docker.internal:8080/api/v1`；若把本容器和 cortendesk 放进同一个 compose 网络，可改成 `http://cortendesk:8080/api/v1`。
+- `admin_api.base_url`：同机 Docker 用 `http://host.docker.internal:8080/api/v1`；若把本容器和 ourdesk 放进同一个 compose 网络，可改成 `http://ourdesk:8080/api/v1`。
 - `admin_api.token`：上面后台生成的 `cdk_` token。
 - `delivery.*`：发给买家的服务器信息。RustDesk 原生客户端需要 ID 服务器、中继服务器和 Key；网页客户端只需要 `console_url`。
 - `plans`：规格别名。默认 `month` / `year`，可加中文 key。

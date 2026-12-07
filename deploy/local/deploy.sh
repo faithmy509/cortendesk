@@ -9,17 +9,17 @@ if [ "$RAW" != "$IP" ]; then
   echo "[warn] 参数里带了端口，已忽略；脚本会自己加 :8080。" >&2
 fi
 
-ADMIN_USER="${CORTENDESK_ADMIN_USER:-admin}"
-ADMIN_PASSWORD="${CORTENDESK_ADMIN_PASSWORD:-change-me-please}"
+ADMIN_USER="${OURDESK_ADMIN_USER:-admin}"
+ADMIN_PASSWORD="${OURDESK_ADMIN_PASSWORD:-change-me-please}"
 
 cat > .env <<EOF
 APP_URL=http://${IP}:8080
-CORTENDESK_ADMIN_USER=${ADMIN_USER}
-CORTENDESK_ADMIN_PASSWORD=${ADMIN_PASSWORD}
+OURDESK_ADMIN_USER=${ADMIN_USER}
+OURDESK_ADMIN_PASSWORD=${ADMIN_PASSWORD}
 EOF
 
 if [ "$ADMIN_PASSWORD" = "change-me-please" ]; then
-  echo "[warn] 正在使用默认管理员密码，请设置 CORTENDESK_ADMIN_PASSWORD。" >&2
+  echo "[warn] 正在使用默认管理员密码，请设置 OURDESK_ADMIN_PASSWORD。" >&2
 fi
 
 if command -v docker-compose >/dev/null 2>&1 && ! docker compose version >/dev/null 2>&1; then
@@ -43,4 +43,4 @@ echo "中继服务器:  ${IP}:21117"
 echo "API 服务器:  http://${IP}:8080"
 echo
 echo "客户端 Key:"
-echo "  docker exec cortendesk cat /data/rustdesk/id_ed25519.pub"
+echo "  docker exec ourdesk cat /data/rustdesk/id_ed25519.pub"

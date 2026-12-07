@@ -35,7 +35,7 @@ use Illuminate\Support\Collection;
  */
 class DedupeAudits extends Command
 {
-    protected $signature = 'cortendesk:dedupe-audits
+    protected $signature = 'ourdesk:dedupe-audits
         {--dry-run : Report what would be removed (the default)}
         {--force : Remove the copies}
         {--all : Look at all rows, not only those since '.self::SINCE.'}

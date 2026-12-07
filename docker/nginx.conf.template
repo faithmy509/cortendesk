@@ -1,10 +1,10 @@
-# CortenDesk container nginx — rendered by entrypoint.sh with envsubst
+# OurDesk container nginx — rendered by entrypoint.sh with envsubst
 # (only the ${...} variables listed there are substituted; $nginx_vars are
 # untouched).
 worker_processes auto;
 pid /run/nginx/nginx.pid;
 error_log /dev/stderr warn;
-# Sized from CORTENDESK_NGINX_WORKER_CONNECTIONS: two descriptors per proxied
+# Sized from OURDESK_NGINX_WORKER_CONNECTIONS: two descriptors per proxied
 # connection, capped at the container's hard limit.
 worker_rlimit_nofile ${NGINX_WORKER_RLIMIT_NOFILE};
 
@@ -35,13 +35,13 @@ http {
     }
 
     server {
-        listen ${CORTENDESK_HTTP_PORT};
+        listen ${OURDESK_HTTP_PORT};
         server_name _;
         root /app/public;
         index index.php;
 
         # WebSocket bridge for the native web client -> hbbs/hbbr.
-        # RUSTDESK_WS_HOST is derived from CORTENDESK_ID_SERVER (or set it
+        # RUSTDESK_WS_HOST is derived from OURDESK_ID_SERVER (or set it
         # explicitly). A TLS reverse proxy in front of this container turns
         # these into the wss:// endpoints the browser requires.
         # The upstream is a variable so nginx resolves it per-request instead
@@ -97,10 +97,10 @@ http {
         }
 
         # Livewire's temporary-upload endpoint, the only route that takes an
-        # installer. Sized from CORTENDESK_DOWNLOADS_MAX_MB with headroom for
+        # installer. Sized from OURDESK_DOWNLOADS_MAX_MB with headroom for
         # the multipart framing. Requests still need Livewire's signed URL.
         location ~ ^/livewire-[0-9a-f]+/upload-file$ {
-            client_max_body_size ${CORTENDESK_UPLOAD_BODY_MB}m;
+            client_max_body_size ${OURDESK_UPLOAD_BODY_MB}m;
             fastcgi_pass 127.0.0.1:9000;
             include fastcgi_params;
             fastcgi_param SCRIPT_FILENAME $realpath_root/index.php;
@@ -111,9 +111,9 @@ http {
 
         # Installer files, sent by nginx when ClientDownloadController answers
         # with X-Accel-Redirect. internal: unreachable from outside.
-        location /_cortendesk_downloads/ {
+        location /_ourdesk_downloads/ {
             internal;
-            alias ${CORTENDESK_DOWNLOADS_PATH}/;
+            alias ${OURDESK_DOWNLOADS_PATH}/;
             types { }
             default_type application/octet-stream;
             add_header X-Content-Type-Options nosniff always;

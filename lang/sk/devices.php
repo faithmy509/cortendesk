@@ -158,7 +158,7 @@ return [
     'release_id_not_found' => 'ID server nemá o :id žiadny záznam; je už voľné.',
     'release_id_released' => 'ID :id bolo uvoľnené. Počítač ho teraz môže zaregistrovať.',
     'release_id_released_online' => 'ID :id bolo uvoľnené. Počítač, ktorý ho používa, bol online a ak bude bežať ďalej, vezme si ho späť.',
-    'release_id_unavailable' => 'ID server je nedostupný. Uvoľnenie ID vyžaduje server pribalený ku CortenDesk vo verzii 1.4.0 alebo novšej.',
+    'release_id_unavailable' => 'ID server je nedostupný. Uvoľnenie ID vyžaduje server pribalený ku OurDesk vo verzii 1.4.0 alebo novšej.',
     'remove_from_book' => 'Odstrániť z adresára :book',
     'remove_from_this_address_book' => 'Odstrániť z tohto adresára',
     'remove_this_device_from_book' => 'Odstrániť toto zariadenie z adresára :book?',

@@ -158,7 +158,7 @@ return [
     'release_id_not_found' => 'Le serveur d\'ID ne connaît pas :id ; il est déjà libre.',
     'release_id_released' => 'ID :id libéré. Une machine peut maintenant l\'enregistrer.',
     'release_id_released_online' => 'ID :id libéré. La machine qui l\'utilisait était en ligne et le reprendra si elle reste allumée.',
-    'release_id_unavailable' => 'Le serveur d\'ID est injoignable. Libérer un ID nécessite le serveur fourni avec CortenDesk, version 1.4.0 ou ultérieure.',
+    'release_id_unavailable' => 'Le serveur d\'ID est injoignable. Libérer un ID nécessite le serveur fourni avec OurDesk, version 1.4.0 ou ultérieure.',
     'remove_from_book' => 'Retirer de :book',
     'remove_from_this_address_book' => 'Retirer de ce carnet d’adresses',
     'remove_this_device_from_book' => 'Retirer cet appareil de :book ?',

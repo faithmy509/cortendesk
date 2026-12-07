@@ -1,7 +1,7 @@
-CortenDesk licensing notes
+OurDesk licensing notes
 ==========================
 
-CortenDesk is licensed under the GNU Affero General Public License v3.0
+OurDesk is licensed under the GNU Affero General Public License v3.0
 (see LICENSE).
 
 Third-party files shipped under public/assets/, each under its own
@@ -16,7 +16,7 @@ license (the license text sits next to the files):
   fonts/figtree/       Figtree font files, SIL Open Font License 1.1,
                        (c) The Figtree Project Authors
 
-Everything else under public/assets/ is part of CortenDesk and covered by
+Everything else under public/assets/ is part of OurDesk and covered by
 the AGPL.
 
 The vendored RustDesk protocol definitions (webclient/protos/) originate

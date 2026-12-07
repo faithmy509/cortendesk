@@ -48,7 +48,7 @@ it('report includes fleet scheduler mail and version signals', function () {
     Setting::put('smtp_enabled', '1');
     Setting::put('smtp_host', 'smtp.secret.test');
     Setting::put('smtp_from_address', 'desk@example.test');
-    Cache::forever('cortendesk:diagnostics:scheduler-heartbeat', now()->toIso8601String());
+    Cache::forever('ourdesk:diagnostics:scheduler-heartbeat', now()->toIso8601String());
 
     Device::create(['rustdesk_id' => '1', 'uuid' => 'one', 'status' => Device::STATUS_ACTIVE, 'version' => '1.4.0', 'last_online_at' => now()]);
     Device::create(['rustdesk_id' => '2', 'uuid' => 'two', 'status' => Device::STATUS_ACTIVE, 'version' => '1.3.0', 'last_online_at' => now()->subDays(2)]);
@@ -66,7 +66,7 @@ it('report includes fleet scheduler mail and version signals', function () {
     $this->assertSame(1, $report['fleet']['silent_over_24h']);
     $this->assertTrue($report['services']['websocket_bridge']['ok']);
 
-    config(['app.url' => '', 'cortendesk.ws_id_url' => '', 'cortendesk.ws_relay_url' => '']);
+    config(['app.url' => '', 'ourdesk.ws_id_url' => '', 'ourdesk.ws_relay_url' => '']);
     $this->assertFalse(app(FleetDiagnostics::class)->report()['services']['websocket_bridge']['ok']);
 });
 
@@ -91,9 +91,9 @@ it('sanitized export excludes hosts ips urls and keys', function () {
 
 it('checks the bundled server over loopback, and other relays as configured (#114)', function () {
     config([
-        'cortendesk.embedded_server' => true,
-        'cortendesk.id_server' => 'relay.example.com:21116',
-        'cortendesk.relay_server' => 'relay.example.com:21117',
+        'ourdesk.embedded_server' => true,
+        'ourdesk.id_server' => 'relay.example.com:21116',
+        'ourdesk.relay_server' => 'relay.example.com:21117',
         'app.url' => 'https://desk.example.com',
     ]);
     Setting::put('id_server', 'relay.example.com:31116');
@@ -124,7 +124,7 @@ it('checks the bundled server over loopback, and other relays as configured (#11
 });
 
 it('probes the configured address when the server is not bundled', function () {
-    config(['cortendesk.embedded_server' => false, 'cortendesk.id_server' => 'relay.example.com:21116']);
+    config(['ourdesk.embedded_server' => false, 'ourdesk.id_server' => 'relay.example.com:21116']);
     Setting::put('id_server', 'relay.example.com:21116');
 
     $fake = new class implements TcpProbe

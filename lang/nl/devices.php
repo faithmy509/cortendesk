@@ -158,7 +158,7 @@ return [
     'release_id_not_found' => 'De ID-server kent :id niet; hij is al vrij.',
     'release_id_released' => 'ID :id vrijgegeven. Een machine kan hem nu registreren.',
     'release_id_released_online' => 'ID :id vrijgegeven. De machine die hem gebruikte was online en neemt hem terug als die blijft draaien.',
-    'release_id_unavailable' => 'De ID-server is niet bereikbaar. Een ID vrijgeven vereist de server die bij CortenDesk zit, versie 1.4.0 of nieuwer.',
+    'release_id_unavailable' => 'De ID-server is niet bereikbaar. Een ID vrijgeven vereist de server die bij OurDesk zit, versie 1.4.0 of nieuwer.',
     'remove_from_book' => 'Verwijderen uit :book',
     'remove_from_this_address_book' => 'Uit dit adresboek verwijderen',
     'remove_this_device_from_book' => 'Dit apparaat uit :book verwijderen?',

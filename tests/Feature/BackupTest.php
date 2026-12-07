@@ -57,13 +57,13 @@ function swapAppKey(string $key): void
 }
 
 beforeEach(function () {
-    $this->dir = sys_get_temp_dir().'/cortendesk-backup-test-'.bin2hex(random_bytes(4));
+    $this->dir = sys_get_temp_dir().'/ourdesk-backup-test-'.bin2hex(random_bytes(4));
     mkdir($this->dir.'/rustdesk', 0700, true);
     file_put_contents($this->dir.'/rustdesk/id_ed25519', 'SECRET-KEY');
     file_put_contents($this->dir.'/rustdesk/id_ed25519.pub', 'PUBLIC-KEY');
     config([
-        'cortendesk.backups_path' => $this->dir.'/backups',
-        'cortendesk.rustdesk_dir' => $this->dir.'/rustdesk',
+        'ourdesk.backups_path' => $this->dir.'/backups',
+        'ourdesk.rustdesk_dir' => $this->dir.'/rustdesk',
     ]);
 });
 
@@ -102,13 +102,13 @@ it('writes and reads archives under a dotted path without moving the working dir
     // PR #106: PharData probes dotted components such as a domain-named
     // site root, which open_basedir hosts reject. Archives are opened by bare
     // name from their own directory; the cwd must come back afterwards.
-    config(['cortendesk.backups_path' => $this->dir.'/example.com/backups']);
+    config(['ourdesk.backups_path' => $this->dir.'/example.com/backups']);
     $cwd = getcwd();
 
     $service = app(BackupService::class);
     $backup = $service->create();
 
-    expect($service->readManifest($backup['path'])['app'])->toBe('cortendesk')
+    expect($service->readManifest($backup['path'])['app'])->toBe('ourdesk')
         ->and(getcwd())->toBe($cwd);
 });
 
@@ -163,7 +163,7 @@ it('refuses a file that is not a backup and leaves the data alone', function () 
     file_put_contents($junk = $this->dir.'/junk.tar', 'this is not a tar');
 
     expect(fn () => app(BackupService::class)->restore($junk))
-        ->toThrow(RuntimeException::class, 'not a CortenDesk backup')
+        ->toThrow(RuntimeException::class, 'not a OurDesk backup')
         ->and(Setting::get('rdgen_url'))->toBe('untouched');
 });
 
@@ -171,14 +171,14 @@ it('keeps only the newest backups', function () {
     $service = app(BackupService::class);
     $dir = $service->directory();
     foreach (['20260101-000000', '20260102-000000', '20260103-000000'] as $ts) {
-        touch("{$dir}/cortendesk-backup-{$ts}.tar");
+        touch("{$dir}/ourdesk-backup-{$ts}.tar");
     }
 
     $deleted = $service->applyRetention(['daily' => 2, 'weekly' => 0, 'monthly' => 0]);
 
-    expect($deleted)->toBe(['cortendesk-backup-20260101-000000.tar'])
-        ->and("{$dir}/cortendesk-backup-20260101-000000.tar")->not->toBeFile()
-        ->and("{$dir}/cortendesk-backup-20260103-000000.tar")->toBeFile()
+    expect($deleted)->toBe(['ourdesk-backup-20260101-000000.tar'])
+        ->and("{$dir}/ourdesk-backup-20260101-000000.tar")->not->toBeFile()
+        ->and("{$dir}/ourdesk-backup-20260103-000000.tar")->toBeFile()
         ->and($service->list())->toHaveCount(2);
 });
 
@@ -196,9 +196,9 @@ it('keeps the daily, weekly and monthly tiers at once', function () {
     $entries = [];
     for ($i = 0; $i < 100; $i++) {
         $at = Carbon::parse('2026-10-12 03:30')->subDays($i);
-        $entries[] = ['name' => 'cortendesk-backup-'.$at->format('Ymd-His').'.tar', 'created_at' => $at];
+        $entries[] = ['name' => 'ourdesk-backup-'.$at->format('Ymd-His').'.tar', 'created_at' => $at];
     }
-    $name = fn (string $day) => 'cortendesk-backup-'.Carbon::parse($day)->format('Ymd').'-033000.tar';
+    $name = fn (string $day) => 'ourdesk-backup-'.Carbon::parse($day)->format('Ymd').'-033000.tar';
 
     $delete = BackupService::prunable($entries, ['daily' => 7, 'weekly' => 8, 'monthly' => 6]);
     $kept = array_values(array_diff(array_column($entries, 'name'), $delete));
@@ -230,16 +230,16 @@ it('runs on schedule only when enabled and due', function () {
     $service = app(BackupService::class);
 
     Setting::put('backup_enabled', '0');
-    Artisan::call('cortendesk:backup --scheduled');
+    Artisan::call('ourdesk:backup --scheduled');
     expect($service->list())->toBeEmpty()
         ->and(Artisan::output())->toContain('off');
 
     Setting::put('backup_enabled', '1');
-    Artisan::call('cortendesk:backup --scheduled');
+    Artisan::call('ourdesk:backup --scheduled');
     expect($service->list())->toHaveCount(1)
         ->and(Setting::get('backup_last_scheduled_at'))->not->toBeNull();
 
-    Artisan::call('cortendesk:backup --scheduled');
+    Artisan::call('ourdesk:backup --scheduled');
     expect($service->list())->toHaveCount(1)
         ->and(Artisan::output())->toContain('Not due');
 
@@ -250,27 +250,27 @@ it('runs on schedule only when enabled and due', function () {
 it('applies retention after a scheduled run', function () {
     $dir = app(BackupService::class)->directory();
     foreach (['20260101-000000', '20260102-000000', '20260103-000000'] as $ts) {
-        touch("{$dir}/cortendesk-backup-{$ts}.tar");
+        touch("{$dir}/ourdesk-backup-{$ts}.tar");
     }
     Setting::put('backup_keep_daily', '2');
     Setting::put('backup_keep_weekly', '0');
     Setting::put('backup_keep_monthly', '0');
 
-    Artisan::call('cortendesk:backup');
+    Artisan::call('ourdesk:backup');
 
     $names = array_column(app(BackupService::class)->list(), 'name');
     expect($names)->toHaveCount(2)
-        ->and($names)->not->toContain('cortendesk-backup-20260101-000000.tar')
-        ->and($names)->not->toContain('cortendesk-backup-20260102-000000.tar');
+        ->and($names)->not->toContain('ourdesk-backup-20260101-000000.tar')
+        ->and($names)->not->toContain('ourdesk-backup-20260102-000000.tar');
 });
 
 it('mirrors the local list to S3: SigV4 PUT for what is missing, DELETE for what is gone', function () {
     Http::fake(function (Request $request) {
         if ($request->method() === 'GET') {
             return Http::response('<?xml version="1.0"?><ListBucketResult><IsTruncated>false</IsTruncated>'
-                .'<Contents><Key>cd/cortendesk-backup-20200101-000000.tar</Key></Contents>'
-                .'<Contents><Key>cd/cortendesk-backup-20200102-000000.tar</Key></Contents>'
-                .'<Contents><Key>cd/cortendesk-backup-20200103-000000.tar</Key></Contents>'
+                .'<Contents><Key>cd/ourdesk-backup-20200101-000000.tar</Key></Contents>'
+                .'<Contents><Key>cd/ourdesk-backup-20200102-000000.tar</Key></Contents>'
+                .'<Contents><Key>cd/ourdesk-backup-20200103-000000.tar</Key></Contents>'
                 .'<Contents><Key>cd/other/not-ours.tar</Key></Contents>'
                 .'</ListBucketResult>', 200);
         }
@@ -281,8 +281,8 @@ it('mirrors the local list to S3: SigV4 PUT for what is missing, DELETE for what
     // Locally: 0102 still kept, 0101 pruned by retention (daily 2 with the new
     // one), 0103 was deleted on the tab earlier and is only in the bucket.
     $dir = app(BackupService::class)->directory();
-    touch("{$dir}/cortendesk-backup-20200101-000000.tar");
-    touch("{$dir}/cortendesk-backup-20200102-000000.tar");
+    touch("{$dir}/ourdesk-backup-20200101-000000.tar");
+    touch("{$dir}/ourdesk-backup-20200102-000000.tar");
 
     Setting::put('backup_target', 's3');
     Setting::put('backup_s3_bucket', 'cd-backups');
@@ -294,12 +294,12 @@ it('mirrors the local list to S3: SigV4 PUT for what is missing, DELETE for what
     Setting::put('backup_keep_weekly', '0');
     Setting::put('backup_keep_monthly', '0');
 
-    $code = Artisan::call('cortendesk:backup');
+    $code = Artisan::call('ourdesk:backup');
 
     expect($code)->toBe(0)->and(Artisan::output())->toContain('to S3 bucket cd-backups/cd');
 
     Http::assertSent(fn (Request $r) => $r->method() === 'PUT'
-        && str_starts_with($r->url(), 'https://cd-backups.s3.eu-west-1.amazonaws.com/cd/cortendesk-backup-')
+        && str_starts_with($r->url(), 'https://cd-backups.s3.eu-west-1.amazonaws.com/cd/ourdesk-backup-')
         && ! str_contains($r->url(), '2020010')
         && str_starts_with($r->header('Authorization')[0] ?? '', 'AWS4-HMAC-SHA256 Credential=AKIAEXAMPLE/')
         && str_contains($r->header('Authorization')[0] ?? '', 'SignedHeaders=host;x-amz-content-sha256;x-amz-date')
@@ -310,27 +310,27 @@ it('mirrors the local list to S3: SigV4 PUT for what is missing, DELETE for what
     // Pruned here and deleted on the tab: both come down. The kept one and the
     // stranger in the sub-folder are not touched.
     Http::assertSent(fn (Request $r) => $r->method() === 'DELETE'
-        && str_ends_with($r->url(), '/cd/cortendesk-backup-20200101-000000.tar'));
+        && str_ends_with($r->url(), '/cd/ourdesk-backup-20200101-000000.tar'));
     Http::assertSent(fn (Request $r) => $r->method() === 'DELETE'
-        && str_ends_with($r->url(), '/cd/cortendesk-backup-20200103-000000.tar'));
+        && str_ends_with($r->url(), '/cd/ourdesk-backup-20200103-000000.tar'));
     Http::assertNotSent(fn (Request $r) => $r->method() === 'DELETE'
-        && str_ends_with($r->url(), '/cd/cortendesk-backup-20200102-000000.tar'));
+        && str_ends_with($r->url(), '/cd/ourdesk-backup-20200102-000000.tar'));
     Http::assertNotSent(fn (Request $r) => $r->method() === 'DELETE' && str_contains($r->url(), 'not-ours'));
 });
 
 it('uploads again when the off-site copy is a different size, as one cut short would be', function () {
     $dir = app(BackupService::class)->directory();
-    file_put_contents("{$dir}/cortendesk-backup-20200101-000000.tar", str_repeat('x', 100));
-    file_put_contents("{$dir}/cortendesk-backup-20200102-000000.tar", str_repeat('x', 100));
-    file_put_contents("{$dir}/cortendesk-backup-20200103-000000.tar", str_repeat('x', 100));
+    file_put_contents("{$dir}/ourdesk-backup-20200101-000000.tar", str_repeat('x', 100));
+    file_put_contents("{$dir}/ourdesk-backup-20200102-000000.tar", str_repeat('x', 100));
+    file_put_contents("{$dir}/ourdesk-backup-20200103-000000.tar", str_repeat('x', 100));
 
     Http::fake(function (Request $request) {
         if ($request->method() === 'GET') {
             // 0101 complete, 0102 cut short, 0103 without a size.
             return Http::response('<?xml version="1.0"?><ListBucketResult><IsTruncated>false</IsTruncated>'
-                .'<Contents><Key>cortendesk-backup-20200101-000000.tar</Key><Size>100</Size></Contents>'
-                .'<Contents><Key>cortendesk-backup-20200102-000000.tar</Key><Size>37</Size></Contents>'
-                .'<Contents><Key>cortendesk-backup-20200103-000000.tar</Key></Contents>'
+                .'<Contents><Key>ourdesk-backup-20200101-000000.tar</Key><Size>100</Size></Contents>'
+                .'<Contents><Key>ourdesk-backup-20200102-000000.tar</Key><Size>37</Size></Contents>'
+                .'<Contents><Key>ourdesk-backup-20200103-000000.tar</Key></Contents>'
                 .'</ListBucketResult>', 200);
         }
 
@@ -339,14 +339,14 @@ it('uploads again when the off-site copy is a different size, as one cut short w
 
     $target = new S3Target('cd-backups', 'us-east-1', 'ak', 'sk');
     expect($target->list())->toBe([
-        'cortendesk-backup-20200101-000000.tar' => 100,
-        'cortendesk-backup-20200102-000000.tar' => 37,
-        'cortendesk-backup-20200103-000000.tar' => null,
+        'ourdesk-backup-20200101-000000.tar' => 100,
+        'ourdesk-backup-20200102-000000.tar' => 37,
+        'ourdesk-backup-20200103-000000.tar' => null,
     ]);
 
     $sync = app(BackupService::class)->syncRemote($target);
 
-    expect($sync['uploaded'])->toBe(['cortendesk-backup-20200102-000000.tar'])
+    expect($sync['uploaded'])->toBe(['ourdesk-backup-20200102-000000.tar'])
         ->and($sync['deleted'])->toBe([]);
 });
 
@@ -375,7 +375,7 @@ it('removes the off-site copy when a backup is deleted on the tab', function () 
     Http::fake(function (Request $request) {
         if ($request->method() === 'GET') {
             return Http::response('<?xml version="1.0"?><ListBucketResult><IsTruncated>false</IsTruncated>'
-                .'<Contents><Key>cortendesk-backup-20200102-000000.tar</Key></Contents></ListBucketResult>', 200);
+                .'<Contents><Key>ourdesk-backup-20200102-000000.tar</Key></Contents></ListBucketResult>', 200);
         }
 
         return Http::response('', 200);
@@ -385,17 +385,17 @@ it('removes the off-site copy when a backup is deleted on the tab', function () 
     Setting::put('backup_s3_access_key', 'AKIAEXAMPLE');
     Setting::put('backup_s3_secret_key', Crypt::encryptString('s3cr3t'));
     $dir = app(BackupService::class)->directory();
-    touch("{$dir}/cortendesk-backup-20200102-000000.tar");
-    touch("{$dir}/cortendesk-backup-20200105-000000.tar");
+    touch("{$dir}/ourdesk-backup-20200102-000000.tar");
+    touch("{$dir}/ourdesk-backup-20200105-000000.tar");
 
     Livewire::test(BackupManager::class)
-        ->call('delete', 'cortendesk-backup-20200102-000000.tar')
+        ->call('delete', 'ourdesk-backup-20200102-000000.tar')
         ->assertSet('notice.tone', 'info');
-    Http::assertSent(fn (Request $r) => $r->method() === 'DELETE' && str_ends_with($r->url(), '/cortendesk-backup-20200102-000000.tar'));
+    Http::assertSent(fn (Request $r) => $r->method() === 'DELETE' && str_ends_with($r->url(), '/ourdesk-backup-20200102-000000.tar'));
 
     // Not at the target: nothing to delete there, no error.
     Livewire::test(BackupManager::class)
-        ->call('delete', 'cortendesk-backup-20200105-000000.tar')
+        ->call('delete', 'ourdesk-backup-20200105-000000.tar')
         ->assertSet('notice.tone', 'info');
     Http::assertNotSent(fn (Request $r) => $r->method() === 'DELETE' && str_contains($r->url(), '20200105'));
     expect(app(BackupService::class)->list())->toBeEmpty();
@@ -409,7 +409,7 @@ it('keeps the local copy and reports when the off-site copy fails', function () 
     Setting::put('backup_s3_access_key', 'AKIAEXAMPLE');
     Setting::put('backup_s3_secret_key', Crypt::encryptString('s3cr3t'));
 
-    $code = Artisan::call('cortendesk:backup');
+    $code = Artisan::call('ourdesk:backup');
 
     expect($code)->not->toBe(0)
         ->and(app(BackupService::class)->list())->toHaveCount(1);
@@ -421,9 +421,9 @@ it('signs path-style requests against a custom endpoint', function () {
     Http::fake(['*' => Http::response('', 200)]);
     file_put_contents($file = $this->dir.'/x.tar', 'x');
 
-    (new S3Target('bucket', 'us-east-1', 'ak', 'sk', 'http://minio.local:9000', 'p', true))->put($file, 'cortendesk-backup-20260101-000000.tar');
+    (new S3Target('bucket', 'us-east-1', 'ak', 'sk', 'http://minio.local:9000', 'p', true))->put($file, 'ourdesk-backup-20260101-000000.tar');
 
-    Http::assertSent(fn (Request $r) => $r->url() === 'http://minio.local:9000/bucket/p/cortendesk-backup-20260101-000000.tar');
+    Http::assertSent(fn (Request $r) => $r->url() === 'http://minio.local:9000/bucket/p/ourdesk-backup-20260101-000000.tar');
 });
 
 it('shows the connection test result next to the button, not in the notice area', function () {
@@ -540,12 +540,12 @@ it('refuses every backup action to a view-only settings role', function () {
     Livewire::actingAs($viewer)->test(BackupManager::class)->assertSet('enabled', true)
         ->call('backupNow')->assertForbidden();
     Livewire::actingAs($viewer)->test(BackupManager::class)->call('save')->assertForbidden();
-    Livewire::actingAs($viewer)->test(BackupManager::class)->call('restore', 'cortendesk-backup-20260101-000000.tar')->assertForbidden();
-    Livewire::actingAs($viewer)->test(BackupManager::class)->call('delete', 'cortendesk-backup-20260101-000000.tar')->assertForbidden();
+    Livewire::actingAs($viewer)->test(BackupManager::class)->call('restore', 'ourdesk-backup-20260101-000000.tar')->assertForbidden();
+    Livewire::actingAs($viewer)->test(BackupManager::class)->call('delete', 'ourdesk-backup-20260101-000000.tar')->assertForbidden();
 
-    touch(app(BackupService::class)->directory().'/cortendesk-backup-20260101-000000.tar');
+    touch(app(BackupService::class)->directory().'/ourdesk-backup-20260101-000000.tar');
     // console-can bounces to the overview rather than rendering a 403.
-    $this->actingAs($viewer)->get(route('settings.backups.download', 'cortendesk-backup-20260101-000000.tar'))
+    $this->actingAs($viewer)->get(route('settings.backups.download', 'ourdesk-backup-20260101-000000.tar'))
         ->assertRedirect(route('overview'));
 });
 
@@ -557,7 +557,7 @@ it('lets a manager download a backup and 404s on anything else', function () {
         ->assertOk()
         ->assertHeader('content-type', 'application/x-tar');
 
-    $this->get(route('settings.backups.download', 'cortendesk-backup-20260101-000000.tar'))->assertNotFound();
+    $this->get(route('settings.backups.download', 'ourdesk-backup-20260101-000000.tar'))->assertNotFound();
     $this->get('/settings/backups/..%2F..%2F.env')->assertNotFound();
 });
 
@@ -611,12 +611,12 @@ it('logs a scheduled run as system and notifies that it completed', function () 
     Http::fake(['apprise.example.test/*' => Http::response(['result' => 'success'])]);
     Setting::put('backup_enabled', '1');
 
-    Artisan::call('cortendesk:backup --scheduled');
+    Artisan::call('ourdesk:backup --scheduled');
 
     $audit = \App\Models\ConsoleAudit::where('action', 'backup.create')->sole();
     expect($audit->username)->toBe('system')
         ->and($audit->user_id)->toBeNull()
-        ->and($audit->summary)->toStartWith('Scheduled backup: Wrote cortendesk-backup-');
+        ->and($audit->summary)->toStartWith('Scheduled backup: Wrote ourdesk-backup-');
 
     $this->assertDatabaseHas('notification_deliveries', ['event' => 'backup.completed', 'status' => 'sent']);
     $this->assertDatabaseMissing('notification_deliveries', ['event' => 'backup.failed']);
@@ -635,7 +635,7 @@ it('reports a failed off-site copy as a failed backup', function () {
     Setting::put('backup_s3_secret_key', Crypt::encryptString('s3cr3t'));
     $admin = backupAdmin();
 
-    expect(Artisan::call('cortendesk:backup'))->toBe(1);
+    expect(Artisan::call('ourdesk:backup'))->toBe(1);
 
     $audit = \App\Models\ConsoleAudit::where('action', 'backup.create')->sole();
     expect($audit->user_id)->toBe($admin->id)

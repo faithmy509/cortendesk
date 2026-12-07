@@ -158,7 +158,7 @@ return [
     'release_id_not_found' => 'Der ID-Server kennt :id nicht; sie ist bereits frei.',
     'release_id_released' => 'ID :id freigegeben. Ein Rechner kann sie jetzt registrieren.',
     'release_id_released_online' => 'ID :id freigegeben. Der Rechner, der sie nutzt, war online und holt sie sich zurück, solange er läuft.',
-    'release_id_unavailable' => 'Der ID-Server war nicht erreichbar. Zum Freigeben einer ID wird der mit CortenDesk gelieferte Server ab Version 1.4.0 benötigt.',
+    'release_id_unavailable' => 'Der ID-Server war nicht erreichbar. Zum Freigeben einer ID wird der mit OurDesk gelieferte Server ab Version 1.4.0 benötigt.',
     'remove_from_book' => 'Aus :book entfernen',
     'remove_from_this_address_book' => 'Aus diesem Adressbuch entfernen',
     'remove_this_device_from_book' => 'Dieses Gerät aus :book entfernen?',

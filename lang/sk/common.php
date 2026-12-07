@@ -25,7 +25,7 @@ return [
     'connect_with_rustdesk' => 'Pripojiť cez RustDesk',
     'connections' => 'Pripojenia',
     'console' => 'Konzola',
-    'cortendesk' => 'CortenDesk',
+    'ourdesk' => 'OurDesk',
     'count_devices' => ':count zariadenie|:count zariadenia|:count zariadení',
     'count_entries' => ':count položka|:count položky|:count položiek',
     'count_files' => ':count súbor|:count súbory|:count súborov',

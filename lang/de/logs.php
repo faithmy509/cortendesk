@@ -45,7 +45,7 @@ return [
     'path_relay_hint' => 'Über das Relay dieses Servers übertragen: :size.',
     'path_relay_requested_hint' => 'Über ein Relay aufgebaut. Das Relay dieses Servers hat sie nicht gemeldet.',
     'path_unknown' => 'Unbekannt',
-    'path_unknown_hint' => 'Nicht gemeldet. Erfordert RustDesk 1.5 auf dem Gerät und CortenDesk Server 1.3.0. Direkter IP-Zugriff wird nie gemeldet.',
+    'path_unknown_hint' => 'Nicht gemeldet. Erfordert RustDesk 1.5 auf dem Gerät und OurDesk Server 1.3.0. Direkter IP-Zugriff wird nie gemeldet.',
     'result' => 'Ergebnis',
     'rows_per_page' => 'Zeilen pro Seite',
     'search_device_id_from_ip' => 'Geräte-ID, Von, IP, Notiz suchen…',

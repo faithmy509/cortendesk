@@ -22,7 +22,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: CortenDesk version
+      label: OurDesk version
       description: Settings → Maintenance → About, or `GET /api/version` on your console.
       placeholder: "1.13.0"
     validations:
@@ -31,7 +31,7 @@ body:
   - type: dropdown
     id: install
     attributes:
-      label: How CortenDesk is installed
+      label: How OurDesk is installed
       options:
         - Docker image (docker run or Compose)
         - Manual install (nginx + php-fpm)
@@ -57,8 +57,8 @@ body:
       label: ID server and relay (hbbs/hbbr)
       description: What the RustDesk clients connect to.
       options:
-        - Bundled in the CortenDesk image (default since 1.5)
-        - CortenDesk Server running separately
+        - Bundled in the OurDesk image (default since 1.5)
+        - OurDesk Server running separately
         - Stock RustDesk server (rustdesk/rustdesk-server)
         - Other / not sure
     validations:
@@ -82,7 +82,7 @@ body:
     attributes:
       label: Logs
       description: |
-        Docker: `docker compose logs --tail=200 cortendesk`. Manual install: `storage/logs/laravel.log` and the nginx error log. Web client: the browser console (F12). Remove anything private: keys, passwords, public IPs you do not want shown.
+        Docker: `docker compose logs --tail=200 ourdesk`. Manual install: `storage/logs/laravel.log` and the nginx error log. Web client: the browser console (F12). Remove anything private: keys, passwords, public IPs you do not want shown.
       render: shell
 
   - type: checkboxes

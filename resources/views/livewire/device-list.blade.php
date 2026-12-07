@@ -357,24 +357,24 @@
                             @else
                                 @if (! $device->canBeControlled())
                                     {{-- Nothing to connect to: "Outgoing only" shows in the status column. --}}
-                                @elseif (config('cortendesk.native_webclient'))
+                                @elseif (config('ourdesk.native_webclient'))
                                     <a href="{{ route('webclient') }}?id={{ $device->rustdesk_id }}"
-                                       target="cortendesk-webclient" rel="noopener" class="rd-iconbtn"
+                                       target="ourdesk-webclient" rel="noopener" class="rd-iconbtn"
                                        title="{{ __('devices.connect_in_browser_native_client') }}"><i class="ri-remote-control-line"></i></a>
                                     {{-- The terminal is desktop only (RustDesk 1.4.1+). --}}
                                     @unless (in_array($device->platform(), ['android', 'ios'], true))
                                         <a href="{{ route('webclient') }}?id={{ $device->rustdesk_id }}&amp;mode=terminal"
-                                           target="cortendesk-terminal" rel="noopener" class="rd-iconbtn"
+                                           target="ourdesk-terminal" rel="noopener" class="rd-iconbtn"
                                            title="{{ __('devices.open_terminal_in_browser') }}"><i class="ri-terminal-box-line"></i></a>
                                     @endunless
                                 @endif
-                                @if (config('cortendesk.share_links') && $device->canBeControlled() && auth()->user()?->consoleAllows('device', 'rw'))
+                                @if (config('ourdesk.share_links') && $device->canBeControlled() && auth()->user()?->consoleAllows('device', 'rw'))
                                     <a href="{{ route('devices.show', $device->id) }}?share=1#share" class="rd-iconbtn"
                                        title="{{ __('shares.share_button') }}"><i class="ri-share-forward-line"></i></a>
                                 @endif
-                                @if (config('cortendesk.webclient_url') && $device->canBeControlled())
-                                    <a href="{{ config('cortendesk.webclient_url') }}?id={{ $device->rustdesk_id }}"
-                                       target="cortendesk-webclient" rel="noopener" class="rd-iconbtn"
+                                @if (config('ourdesk.webclient_url') && $device->canBeControlled())
+                                    <a href="{{ config('ourdesk.webclient_url') }}?id={{ $device->rustdesk_id }}"
+                                       target="ourdesk-webclient" rel="noopener" class="rd-iconbtn"
                                        title="{{ __('devices.connect_in_browser') }}"><i class="ri-global-line"></i></a>
                                 @endif
                                 <a href="{{ route('devices.show', $device->id) }}" class="rd-iconbtn" title="{{ __('common.view_details') }}"><i class="ri-eye-line"></i></a>
@@ -476,23 +476,23 @@
                                        wire:confirm="{{ __('devices.permanently_delete_device_id', ['id' => $device->rustdesk_id]) }}"><i class="ri-close-circle-line"></i></a>
                                 @endif
                             @else
-                                @if (config('cortendesk.native_webclient') && $device->canBeControlled())
+                                @if (config('ourdesk.native_webclient') && $device->canBeControlled())
                                     <a href="{{ route('webclient') }}?id={{ $device->rustdesk_id }}"
-                                       target="cortendesk-webclient" rel="noopener" class="rd-iconbtn"
+                                       target="ourdesk-webclient" rel="noopener" class="rd-iconbtn"
                                        title="{{ __('devices.connect_in_browser_native_client') }}"><i class="ri-remote-control-line"></i></a>
                                     @unless (in_array($device->platform(), ['android', 'ios'], true))
                                         <a href="{{ route('webclient') }}?id={{ $device->rustdesk_id }}&amp;mode=terminal"
-                                           target="cortendesk-terminal" rel="noopener" class="rd-iconbtn"
+                                           target="ourdesk-terminal" rel="noopener" class="rd-iconbtn"
                                            title="{{ __('devices.open_terminal_in_browser') }}"><i class="ri-terminal-box-line"></i></a>
                                     @endunless
                                 @endif
-                                @if (config('cortendesk.share_links') && $device->canBeControlled() && auth()->user()?->consoleAllows('device', 'rw'))
+                                @if (config('ourdesk.share_links') && $device->canBeControlled() && auth()->user()?->consoleAllows('device', 'rw'))
                                     <a href="{{ route('devices.show', $device->id) }}?share=1#share" class="rd-iconbtn"
                                        title="{{ __('shares.share_button') }}"><i class="ri-share-forward-line"></i></a>
                                 @endif
-                                @if (config('cortendesk.webclient_url') && $device->canBeControlled())
-                                    <a href="{{ config('cortendesk.webclient_url') }}?id={{ $device->rustdesk_id }}"
-                                       target="cortendesk-webclient" rel="noopener" class="rd-iconbtn"
+                                @if (config('ourdesk.webclient_url') && $device->canBeControlled())
+                                    <a href="{{ config('ourdesk.webclient_url') }}?id={{ $device->rustdesk_id }}"
+                                       target="ourdesk-webclient" rel="noopener" class="rd-iconbtn"
                                        title="{{ __('devices.connect_in_browser') }}"><i class="ri-global-line"></i></a>
                                 @endif
                                 <a href="{{ route('devices.show', $device->id) }}" class="rd-iconbtn" title="{{ __('common.view_details') }}"><i class="ri-eye-line"></i></a>

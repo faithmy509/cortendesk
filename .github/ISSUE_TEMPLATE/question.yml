@@ -17,13 +17,13 @@ body:
   - type: input
     id: version
     attributes:
-      label: CortenDesk version
+      label: OurDesk version
       placeholder: "1.13.0"
 
   - type: dropdown
     id: install
     attributes:
-      label: How CortenDesk is installed
+      label: How OurDesk is installed
       options:
         - Docker image (docker run or Compose)
         - Manual install (nginx + php-fpm)

@@ -19,7 +19,7 @@ use OTPHP\TOTP;
  */
 class TwoFactor
 {
-    public const ISSUER = 'CortenDesk';
+    public const ISSUER = 'OurDesk';
 
     public const PERIOD = 30;
 

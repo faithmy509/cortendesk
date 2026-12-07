@@ -1,4 +1,4 @@
-# CortenDesk 公网部署安全加固清单
+# OurDesk 公网部署安全加固清单
 
 适用：腾讯云 Ubuntu + 公网 IP + HTTP，`http://114.132.173.68:8080`。
 
@@ -12,7 +12,7 @@
 2. 左侧菜单 **Settings（设置）** → 切到 **Server（服务器）** 标签页。
 3. 拉到该页最底部，看 **ID 服务器链接：...** 这一行的状态：
    - 绿色/正常 → 控制台能下发策略给 hbbs，可以继续。
-   - 红色/异常 → 先别改，检查容器日志 `docker logs --tail 50 cortendesk`，确认 server-link 通了再往下做。
+   - 红色/异常 → 先别改，检查容器日志 `docker logs --tail 50 ourdesk`，确认 server-link 通了再往下做。
 
 三个开关都在 **Settings → Server** 这个标签页，**属于同一个表单**，最后只需点一次 **Save settings（保存设置）**。
 
@@ -53,7 +53,7 @@
 
 ```bash
 # 1. 看 hbbs 收到的策略，应该出现 mode=approved
-docker logs --tail 200 cortendesk | grep -i "Policy:" | tail -5
+docker logs --tail 200 ourdesk | grep -i "Policy:" | tail -5
 
 # 2. 控制台设备页：新接入一台没放行过的设备，状态应为 Pending
 # 3. 用一台陌生 RustDesk 客户端（新 ID + 你的 Key）尝试连接：
@@ -75,10 +75,10 @@ Policy: mode=approved allow=... incoming_only=...
 改上面三个设置只是挡住陌生人接入；要让已泄露的 Key 彻底作废，必须换密钥对：
 
 ```bash
-cd ~/cortendesk-trial
-docker exec cortendesk sh -c 'rm -f /data/rustdesk/id_ed25519 /data/rustdesk/id_ed25519.pub'
-docker restart cortendesk
-docker exec cortendesk cat /data/rustdesk/id_ed25519.pub
+cd ~/ourdesk-trial
+docker exec ourdesk sh -c 'rm -f /data/rustdesk/id_ed25519 /data/rustdesk/id_ed25519.pub'
+docker restart ourdesk
+docker exec ourdesk cat /data/rustdesk/id_ed25519.pub
 ```
 
 然后**所有 Windows / Android 客户端**：设置 → 网络 → Key，改成新输出的这一串。旧 Key 立即失效。

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Http;
  */
 class UpdateChecker
 {
-    private const CACHE_KEY = 'cortendesk.latest_version';
+    private const CACHE_KEY = 'ourdesk.latest_version';
 
     private const VERSION_URL = 'https://raw.githubusercontent.com/marcpope/cortendesk/main/VERSION';
 
@@ -22,16 +22,16 @@ class UpdateChecker
         return 'https://github.com/marcpope/cortendesk/releases/tag/v'.$version;
     }
 
-    /** False when CORTENDESK_UPDATE_CHECK turns the check off. */
+    /** False when OURDESK_UPDATE_CHECK turns the check off. */
     public static function enabled(): bool
     {
-        return (bool) config('cortendesk.update_check', true);
+        return (bool) config('ourdesk.update_check', true);
     }
 
     /** The newer version string if an upgrade is available, else null. */
     public static function upgradeAvailable(): ?string
     {
-        $current = trim((string) config('cortendesk.api_version'));
+        $current = trim((string) config('ourdesk.api_version'));
         $latest = self::latestVersion();
 
         if (! $current || ! $latest) {

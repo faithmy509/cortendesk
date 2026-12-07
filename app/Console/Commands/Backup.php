@@ -20,7 +20,7 @@ use Throwable;
  */
 class Backup extends Command
 {
-    protected $signature = 'cortendesk:backup
+    protected $signature = 'ourdesk:backup
         {--scheduled : Run only when automatic backups are on and one is due}
         {--no-copy : Skip the off-site copy}';
 

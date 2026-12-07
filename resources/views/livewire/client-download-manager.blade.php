@@ -81,7 +81,7 @@
                                 <div class="rd-empty-icon"><i class="ri-download-cloud-line"></i></div>
                                 <p class="rd-empty-title">{{ __('downloads.no_client_builds_uploaded_yet') }}</p>
                                 <p class="rd-empty-text">
-                                    {{ __('downloads.build_installer_with') }} <strong>{{ __('common.build_installers') }}</strong>{{ __('downloads.then_upload_it_here_cortendesk') }}
+                                    {{ __('downloads.build_installer_with') }} <strong>{{ __('common.build_installers') }}</strong>{{ __('downloads.then_upload_it_here_ourdesk') }}
                                 </p>
                                 <button type="button" class="btn btn-sm btn-outline-light" wire:click="create" @disabled(! $canManage)>{{ __('downloads.upload_build') }}</button>
                             </div>

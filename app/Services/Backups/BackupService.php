@@ -39,16 +39,16 @@ use Throwable;
  *   files/server_secret            when the console-server link is on
  *   files/rustdesk/id_ed25519      the embedded server's key pair and
  *   files/rustdesk/id_ed25519.pub  peer database, when it runs in this
- *   files/rustdesk/db_v2.sqlite3   container (CORTENDESK_RUSTDESK_DIR)
+ *   files/rustdesk/db_v2.sqlite3   container (OURDESK_RUSTDESK_DIR)
  */
 class BackupService
 {
     public const FORMAT = 1;
 
-    public const PREFIX = 'cortendesk-backup-';
+    public const PREFIX = 'ourdesk-backup-';
 
     /** A backup file name: our prefix, a timestamp, an optional tag. Also what the download route accepts. */
-    public const NAME_PATTERN = '/^cortendesk-backup-\d{8}-\d{6}(?:-[a-z0-9]{1,16})?\.tar$/';
+    public const NAME_PATTERN = '/^(?:ourdesk|cortendesk)-backup-\d{8}-\d{6}(?:-[a-z0-9]{1,16})?\.tar$/';
 
     /** Per-process or per-request state, not data: neither backed up nor touched on restore. */
     public const SKIP_TABLES = [
@@ -212,7 +212,7 @@ class BackupService
     /** The timestamp baked into one of our file names, or null for anything else. */
     public static function createdAtFromName(string $name): ?Carbon
     {
-        if (! preg_match('/^cortendesk-backup-(\d{8}-\d{6})/', $name, $m)) {
+        if (! preg_match('/^(?:ourdesk|cortendesk)-backup-(\d{8}-\d{6})/', $name, $m)) {
             return null;
         }
         try {
@@ -226,9 +226,9 @@ class BackupService
 
     public function directory(): string
     {
-        $dir = rtrim((string) config('cortendesk.backups_path'), '/');
+        $dir = rtrim((string) config('ourdesk.backups_path'), '/');
         if ($dir === '') {
-            throw new RuntimeException('No backup directory is configured (CORTENDESK_BACKUPS_PATH).');
+            throw new RuntimeException('No backup directory is configured (OURDESK_BACKUPS_PATH).');
         }
         if (! is_dir($dir) && ! @mkdir($dir, 0700, true) && ! is_dir($dir)) {
             throw new RuntimeException("Cannot create the backup directory {$dir}.");
@@ -345,7 +345,7 @@ class BackupService
         // flock rather than a cache lock: the kernel lets go when a run dies,
         // so a killed run cannot hold it.
         $handle = false;
-        foreach ([storage_path('framework/backup-copy.lock'), sys_get_temp_dir().'/cortendesk-backup-copy.lock'] as $path) {
+        foreach ([storage_path('framework/backup-copy.lock'), sys_get_temp_dir().'/ourdesk-backup-copy.lock'] as $path) {
             if ($handle = @fopen($path, 'c') ?: @fopen($path, 'r')) {
                 break;
             }
@@ -458,8 +458,8 @@ class BackupService
 
             $manifest = [
                 'format' => self::FORMAT,
-                'app' => 'cortendesk',
-                'app_version' => (string) config('cortendesk.api_version'),
+                'app' => 'ourdesk',
+                'app_version' => (string) config('ourdesk.api_version'),
                 'created_at' => now()->toIso8601String(),
                 'trigger' => $trigger,
                 'app_url' => (string) config('app.url'),
@@ -544,13 +544,13 @@ class BackupService
         file_put_contents($dir.'/app_key', (string) config('app.key'));
         $files[] = 'app_key';
 
-        $secret = (string) config('cortendesk.server_secret');
+        $secret = (string) config('ourdesk.server_secret');
         if ($secret !== '') {
             file_put_contents($dir.'/server_secret', $secret);
             $files[] = 'server_secret';
         }
 
-        $rd = (string) config('cortendesk.rustdesk_dir');
+        $rd = (string) config('ourdesk.rustdesk_dir');
         if ($rd !== '' && is_dir($rd)) {
             foreach (self::RUSTDESK_FILES as $name) {
                 $source = $rd.'/'.$name;
@@ -604,14 +604,14 @@ class BackupService
             }
             $manifest = json_decode((string) $tar['manifest.json']->getContent(), true);
         } catch (Throwable) {
-            throw new RuntimeException('That file is not a CortenDesk backup.');
+            throw new RuntimeException('That file is not an OurDesk backup.');
         }
 
-        if (! is_array($manifest) || ($manifest['app'] ?? null) !== 'cortendesk') {
-            throw new RuntimeException('That file is not a CortenDesk backup.');
+        if (! is_array($manifest) || ! in_array($manifest['app'] ?? null, ['ourdesk', 'cortendesk'], true)) {
+            throw new RuntimeException('That file is not an OurDesk backup.');
         }
         if ((int) ($manifest['format'] ?? 0) !== self::FORMAT) {
-            throw new RuntimeException('That backup was written in a format this version cannot read. Upgrade CortenDesk first.');
+            throw new RuntimeException('That backup was written in a format this version cannot read. Upgrade OurDesk first.');
         }
 
         return $manifest;
@@ -653,7 +653,7 @@ class BackupService
             $unknown = array_diff($restore, $live);
             if ($unknown !== []) {
                 throw new RuntimeException(
-                    'The backup was made with CortenDesk '.($manifest['app_version'] ?? '?')
+                    'The backup was made with OurDesk '.($manifest['app_version'] ?? '?')
                     .' and contains tables this install does not have ('.implode(', ', $unknown).'). Upgrade first, then restore.'
                 );
             }
@@ -808,7 +808,7 @@ class BackupService
      */
     private function stageFiles(string $dir): array
     {
-        $rd = (string) config('cortendesk.rustdesk_dir');
+        $rd = (string) config('ourdesk.rustdesk_dir');
         if ($rd === '' || ! is_dir($rd) || ! is_writable($rd)) {
             return [];
         }
@@ -859,7 +859,7 @@ class BackupService
 
     private function lock(): Lock
     {
-        $lock = Cache::lock('cortendesk:backup', 3600);
+        $lock = Cache::lock('ourdesk:backup', 3600);
         if (! $lock->get()) {
             throw new RuntimeException('Another backup or restore is still running.');
         }

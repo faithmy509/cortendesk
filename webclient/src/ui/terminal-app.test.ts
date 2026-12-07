@@ -3,7 +3,7 @@ import type { SessionConfig } from '../core/contracts';
 import { consumeTwoFactorCode, loginErrorText, showTwoFactor } from './connect-card';
 import { TerminalApp, terminalModeFromSearch } from './terminal-app';
 
-const SAVED = 'cortendesk.rdpw.123456789';
+const SAVED = 'ourdesk.rdpw.123456789';
 
 function node(extra: Record<string, unknown> = {}) {
   return {

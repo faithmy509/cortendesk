@@ -21,7 +21,7 @@ it('defaults the Build Installers URL from config', function () {
     actingSettingsAdmin();
 
     Livewire::test(SettingsPage::class)
-        ->assertSet('rdgenUrl', config('cortendesk.rdgen_url'));
+        ->assertSet('rdgenUrl', config('ourdesk.rdgen_url'));
 });
 
 it('saves a custom Build Installers URL', function () {
@@ -239,16 +239,16 @@ it('trims the public key coming from the environment', function () {
     // env() resolves through Laravel's own repository, populated at boot, so
     // putenv() alone does not reach it — the value has to be set there.
     $repo = \Illuminate\Support\Env::getRepository();
-    $original = $repo->get('CORTENDESK_PUBLIC_KEY');
-    $repo->set('CORTENDESK_PUBLIC_KEY', "  key-from-env  \n");
+    $original = $repo->get('OURDESK_PUBLIC_KEY');
+    $repo->set('OURDESK_PUBLIC_KEY', "  key-from-env  \n");
 
     try {
-        $config = require config_path('cortendesk.php');
+        $config = require config_path('ourdesk.php');
         expect($config['public_key'])->toBe('key-from-env');
     } finally {
         $original === null
-            ? $repo->clear('CORTENDESK_PUBLIC_KEY')
-            : $repo->set('CORTENDESK_PUBLIC_KEY', $original);
+            ? $repo->clear('OURDESK_PUBLIC_KEY')
+            : $repo->set('OURDESK_PUBLIC_KEY', $original);
     }
 });
 
@@ -322,7 +322,7 @@ it('rejects a client URL scheme a browser would not open', function () {
 // and the field can't change it (#137).
 it('uses the bundled server key over a saved one and keeps the field read-only', function () {
     actingSettingsAdmin();
-    config(['cortendesk.embedded_server' => true, 'cortendesk.public_key' => 'bundled-key=']);
+    config(['ourdesk.embedded_server' => true, 'ourdesk.public_key' => 'bundled-key=']);
     Setting::put('public_key', 'stale-key=');
 
     expect(Setting::server('public_key'))->toBe('bundled-key=');
@@ -341,7 +341,7 @@ it('uses the bundled server key over a saved one and keeps the field read-only',
 
 it('keeps the saved key when the server runs elsewhere', function () {
     actingSettingsAdmin();
-    config(['cortendesk.embedded_server' => false, 'cortendesk.public_key' => 'env-key=']);
+    config(['ourdesk.embedded_server' => false, 'ourdesk.public_key' => 'env-key=']);
     Setting::put('public_key', 'saved-key=');
 
     expect(Setting::server('public_key'))->toBe('saved-key=');

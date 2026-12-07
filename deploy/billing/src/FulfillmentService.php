@@ -15,11 +15,11 @@ final class FulfillmentService
 
     private OrderStore $store;
 
-    private CortenDeskClient $client;
+    private OurDeskClient $client;
 
     private DateTimeZone $tz;
 
-    public function __construct(array $config, OrderStore $store, CortenDeskClient $client)
+    public function __construct(array $config, OrderStore $store, OurDeskClient $client)
     {
         $this->config = $config;
         $this->store = $store;
@@ -52,7 +52,7 @@ final class FulfillmentService
         $now = new DateTimeImmutable('now', $this->tz);
         $validFrom = $now;
         $validUntil = $now->modify('+'.$plan['months'].' months');
-        $fmt = 'Y-m-d\TH:i'; // 不带时区 → CortenDesk 按北京时间解释
+        $fmt = 'Y-m-d\TH:i'; // 不带时区 → OurDesk 按北京时间解释
 
         $username = $this->randomUsername();
         $password = $this->randomPassword();

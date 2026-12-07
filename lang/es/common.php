@@ -25,7 +25,7 @@ return [
     'connect_with_rustdesk' => 'Conectar con RustDesk',
     'connections' => 'Conexiones',
     'console' => 'Consola',
-    'cortendesk' => 'CortenDesk',
+    'ourdesk' => 'OurDesk',
     'count_devices' => ':count dispositivo|:count dispositivos',
     'count_entries' => ':count entrada|:count entradas',
     'count_files' => ':count archivo|:count archivos',

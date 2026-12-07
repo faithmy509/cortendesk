@@ -59,7 +59,7 @@ return [
          */
         'downloads' => [
             'driver' => 'local',
-            'root' => env('CORTENDESK_DOWNLOADS_PATH', storage_path('app/downloads')),
+            'root' => env('OURDESK_DOWNLOADS_PATH', storage_path('app/downloads')),
             'throw' => false,
             'report' => false,
         ],

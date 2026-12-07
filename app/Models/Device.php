@@ -31,7 +31,7 @@ class Device extends Model
     public static function onlineWindow(): int
     {
         return self::$onlineWindowCache ??= (int) (
-            Setting::get('online_window', (string) config('cortendesk.online_window', self::ONLINE_WINDOW)) ?: self::ONLINE_WINDOW
+            Setting::get('online_window', (string) config('ourdesk.online_window', self::ONLINE_WINDOW)) ?: self::ONLINE_WINDOW
         );
     }
 

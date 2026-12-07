@@ -16,7 +16,7 @@ use Livewire\Livewire;
 const PATH_SECRET = 'path-test-secret';
 
 beforeEach(function () {
-    config(['cortendesk.server_secret' => PATH_SECRET]);
+    config(['ourdesk.server_secret' => PATH_SECRET]);
     $this->travelTo(now()->startOfMinute());
 });
 

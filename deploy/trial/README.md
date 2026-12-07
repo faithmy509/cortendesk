@@ -1,6 +1,6 @@
-# CortenDesk 全套试用部署（公网 IP + HTTP）
+# OurDesk 全套试用部署（公网 IP + HTTP）
 
-目标：在腾讯云轻量 Ubuntu 上跑一个**完整**的 CortenDesk——控制台 + 内置 ID 服务器(hbbs) + 中继(hbbr) + Web 客户端，然后用**原生 Windows 和 Android RustDesk 客户端**连上来验证。
+目标：在腾讯云轻量 Ubuntu 上跑一个**完整**的 OurDesk——控制台 + 内置 ID 服务器(hbbs) + 中继(hbbr) + Web 客户端，然后用**原生 Windows 和 Android RustDesk 客户端**连上来验证。
 
 这套配置用 SQLite，适合几台设备的试用；数据都存在 `cortendesk-data` 卷里。
 
@@ -43,7 +43,7 @@ newgrp docker
 docker info >/dev/null && echo OK
 
 # B. 不想改组，直接用 sudo 跑脚本（注意用 sudo env 传环境变量）
-sudo env CORTENDESK_ADMIN_PASSWORD='改成强密码' bash deploy.sh <公网IP>
+sudo env OURDESK_ADMIN_PASSWORD='改成强密码' bash deploy.sh <公网IP>
 ```
 
 如果 `docker compose version` 报 `unknown command: docker compose`，说明只装了 Docker 引擎、没装 Compose 插件。补装：
@@ -81,26 +81,26 @@ docker compose version
 把本目录传到服务器，例如：
 
 ```bash
-scp -r deploy/trial <user>@<server>:~/cortendesk-trial
+scp -r deploy/trial <user>@<server>:~/ourdesk-trial
 ```
 
 然后在服务器上执行（把 IP 换成你的**纯公网 IP，不要带 :8080**）：
 
 ```bash
-cd ~/cortendesk-trial
-CORTENDESK_ADMIN_PASSWORD='改成强密码' bash deploy.sh 123.45.67.89
+cd ~/ourdesk-trial
+OURDESK_ADMIN_PASSWORD='改成强密码' bash deploy.sh 123.45.67.89
 ```
 
 脚本会生成 `.env`、拉取镜像并启动容器。控制台地址：`http://<公网IP>:8080`，登录账号 `admin` / 你设置的密码。新脚本会自动剥掉误传的端口，但请按纯 IP 填写。
 
 如果你之前已经生成过带双端口的 `.env`（例如 `http://1.2.3.4:8080:8080`），用纯 IP 重新跑一次脚本即可覆盖。
 
-如果脚本没设 `CORTENDESK_ADMIN_PASSWORD`，会退回默认 `changeme`，并在终端告警。
+如果脚本没设 `OURDESK_ADMIN_PASSWORD`，会退回默认 `changeme`，并在终端告警。
 
 ## 4. 拿到客户端 Key
 
 ```bash
-docker exec cortendesk cat /data/rustdesk/id_ed25519.pub
+docker exec ourdesk cat /data/rustdesk/id_ed25519.pub
 ```
 
 或者在控制台 **Settings → Server** 页面直接复制 Public Key。这是一串很长的字符串，后面客户端要填。
@@ -159,20 +159,20 @@ bash check.sh <公网IP>
 - **Key mismatch**：Public Key 复制错了，或者服务器数据卷被重建过。重新从 Settings → Server 复制。
 - **设备一直不出现**：检查 API 服务器是否填了、`APP_URL` 是否等于 `http://<公网IP>:8080`。
 - **连接卡在中继**：UDP 21116 没放通，或者运营商/云厂商限制了 UDP；TCP 中继仍应可用，但直连会失败。
-- **登录不上控制台 / 忘了管理员密码**：密码不是自动生成的，来自执行 `deploy.sh` 时传入的 `CORTENDESK_ADMIN_PASSWORD`，脚本把它写进服务器 `~/cortendesk-trial/.env`，容器首次启动时由 `DockerSeeder` 读取并创建 `admin` 账号（未传则用默认值 `change-me-please`）。找回：
+- **登录不上控制台 / 忘了管理员密码**：密码不是自动生成的，来自执行 `deploy.sh` 时传入的 `OURDESK_ADMIN_PASSWORD`，脚本把它写进服务器 `~/ourdesk-trial/.env`，容器首次启动时由 `DockerSeeder` 读取并创建 `admin` 账号（未传则用默认值 `change-me-please`）。找回：
   ```bash
-  grep ADMIN_PASSWORD ~/cortendesk-trial/.env
+  grep ADMIN_PASSWORD ~/ourdesk-trial/.env
   history | grep deploy.sh
   ```
   注意 `DockerSeeder` 是幂等的（用户已存在就跳过），所以**改 `.env` 再重启不会改密码**。真要重置：
   ```bash
-  docker exec -it cortendesk sh
+  docker exec -it ourdesk sh
   php artisan tinker
   # $u = App\Models\User::where('username','admin')->first();
   # $u->password = '新密码';   // 模型有 hashed cast，会自动 bcrypt
   # $u->save();
   ```
-- **想看日志**：`docker compose logs -f cortendesk`。
+- **想看日志**：`docker compose logs -f ourdesk`。
 - **`Bind for 0.0.0.0:21115 failed: port is already allocated`**：服务器上已有别的服务占了端口（常见是之前装过 rustdesk-server / hbbs）。先查占用者：
 
   ```bash
@@ -180,20 +180,20 @@ bash check.sh <公网IP>
   docker ps -a
   ```
 
-  如果是旧容器就 `docker stop <名字> && docker rm <名字>`；如果是 systemd 服务就 `sudo systemctl stop hbbs hbbr rustdesk-server`。需要保留旧设备 ID 时，把它的 `/data/rustdesk` 挂到 CortenDesk 的 `/data/rustdesk` 再启动。
+  如果是旧容器就 `docker stop <名字> && docker rm <名字>`；如果是 systemd 服务就 `sudo systemctl stop hbbs hbbr rustdesk-server`。需要保留旧设备 ID 时，把它的 `/data/rustdesk` 挂到 OurDesk 的 `/data/rustdesk` 再启动。
 
-- **`cortendesk` 状态是 `Created`、8080 没有任何监听、日志为空**：这是之前端口冲突失败留下的残留容器，它从未真正启动过。先把旧服务和残留容器清掉，再用 compose 重新创建：
+- **`ourdesk` 状态是 `Created`、8080 没有任何监听、日志为空**：这是之前端口冲突失败留下的残留容器，它从未真正启动过。先把旧服务和残留容器清掉，再用 compose 重新创建：
 
   ```bash
   docker stop rustdesk-server && docker rm rustdesk-server   # 释放 21115/21116/21117
-  docker rm -f cortendesk                                     # 删除 Created 残留，数据卷不受影响
-  cd ~/cortendesk-trial
+  docker rm -f ourdesk                                     # 删除 Created 残留，数据卷不受影响
+  cd ~/ourdesk-trial
   docker-compose up -d
   docker ps
   bash check.sh <公网IP>
   ```
 
-  注意：如果那个旧 `rustdesk-server` 上已经有真实设备，删掉后设备需要重新配置 Key；想平滑迁移就先把它的密钥对拷到 CortenDesk 数据卷的 `/data/rustdesk/` 下。
+  注意：如果那个旧 `rustdesk-server` 上已经有真实设备，删掉后设备需要重新配置 Key；想平滑迁移就先把它的密钥对拷到 OurDesk 数据卷的 `/data/rustdesk/` 下。
 
 ## 9. 后面接域名和 HTTPS
 

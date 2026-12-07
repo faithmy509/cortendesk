@@ -18,7 +18,7 @@ fi
 mkdir -p "$HERE/data"
 
 echo "[1/3] 构建镜像 ..."
-docker build -t cortendesk-billing:latest "$HERE"
+docker build -t ourdesk-billing:latest "$HERE"
 
 echo "[2/3] 启动容器 ..."
 (cd "$HERE" && (docker compose up -d --force-recreate 2>/dev/null || docker-compose up -d --force-recreate))
@@ -33,5 +33,5 @@ for i in 1 2 3 4 5; do
     sleep 2
 done
 
-echo "健康检查未通过，查看日志：docker logs --tail 50 cortendesk-billing"
+echo "健康检查未通过，查看日志：docker logs --tail 50 ourdesk-billing"
 exit 1

@@ -14,11 +14,11 @@ use Illuminate\Console\Command;
  * if nobody with settings access can reach a mailbox either, this is the way
  * out without touching the database by hand.
  *
- * Mirrors cortendesk:2fa-reset, which is the same idea for a locked-out user.
+ * Mirrors ourdesk:2fa-reset, which is the same idea for a locked-out user.
  */
 class EmailVerification extends Command
 {
-    protected $signature = 'cortendesk:email-verification {state? : on, off, or omit to show the current state}';
+    protected $signature = 'ourdesk:email-verification {state? : on, off, or omit to show the current state}';
 
     protected $description = 'Turn emailed sign-in verification on or off, or report relay health';
 
@@ -37,7 +37,7 @@ class EmailVerification extends Command
             }
 
             if ($on && ! $mail->isHealthy()) {
-                $this->warn('Users cannot sign in. Run "cortendesk:email-verification off" to reopen the console.');
+                $this->warn('Users cannot sign in. Run "ourdesk:email-verification off" to reopen the console.');
             }
 
             return self::SUCCESS;

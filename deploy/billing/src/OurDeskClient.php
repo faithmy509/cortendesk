@@ -10,7 +10,7 @@ use RuntimeException;
  * 只封装自动发货需要的三个 Admin API 调用：建号、改有效期、禁用用户。
  * 响应格式：{"code":0,"data":{...},"message":""}
  */
-final class CortenDeskClient
+final class OurDeskClient
 {
     private string $baseUrl;
 
@@ -72,17 +72,17 @@ final class CortenDeskClient
         // PHP 8 起 curl_close() 已无实际作用，8.5 调用会触发 deprecated 警告并污染 JSON 输出。
 
         if ($raw === false) {
-            throw new RuntimeException("调用 CortenDesk API 失败: {$error}");
+            throw new RuntimeException("调用 OurDesk API 失败: {$error}");
         }
 
         $decoded = json_decode($raw, true);
         if (! is_array($decoded)) {
-            throw new RuntimeException("CortenDesk API 返回非 JSON (HTTP {$status}): ".mb_substr($raw, 0, 300));
+            throw new RuntimeException("OurDesk API 返回非 JSON (HTTP {$status}): ".mb_substr($raw, 0, 300));
         }
 
         if (($decoded['code'] ?? -1) !== 0 || $status >= 400) {
             $msg = (string) ($decoded['message'] ?? 'unknown error');
-            throw new RuntimeException("CortenDesk API 拒绝 (HTTP {$status}): {$msg}");
+            throw new RuntimeException("OurDesk API 拒绝 (HTTP {$status}): {$msg}");
         }
 
         return (array) ($decoded['data'] ?? []);

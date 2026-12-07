@@ -35,7 +35,7 @@ return [
     'sign_in_page_preview' => 'Aperçu de la page de connexion',
     'stored_file_is_missing_from' => 'Le fichier stocké est absent du volume de téléchargements. Envoyez-le à nouveau.',
     'that_file_was_rejected_before' => 'Ce fichier a été refusé avant la fin de l’envoi, presque toujours parce qu’il dépasse la limite de :mb Mo.',
-    'then_upload_it_here_cortendesk' => ', puis envoyez-le ici. CortenDesk déduit la plateforme du nom de fichier et affiche l’icône correspondante sur la page de connexion.',
+    'then_upload_it_here_ourdesk' => ', puis envoyez-le ici. OurDesk déduit la plateforme du nom de fichier et affiche l’icône correspondante sur la page de connexion.',
     'up_to_mb_mb_platform' => 'Jusqu’à :mb Mo. La plateforme ci-dessous est déduite du nom de fichier : modifiez-la si elle est incorrecte.',
     'upload' => 'Envoyer',
     'upload_build' => 'Envoyer un build',

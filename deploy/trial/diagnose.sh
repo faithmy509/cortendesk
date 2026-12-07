@@ -35,4 +35,4 @@ curl -sS -m 3 -o /dev/null -w 'ready: %{http_code}\n' http://127.0.0.1:8080/heal
 
 echo
 echo "=== 7. 最近日志 ==="
-docker logs --tail 50 cortendesk 2>&1 || true
+docker logs --tail 50 ourdesk 2>&1 || true

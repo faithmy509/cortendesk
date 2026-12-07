@@ -55,12 +55,12 @@ it('streams a published build as a nosniff attachment', function () {
 });
 
 it('hands the file to nginx with X-Accel-Redirect when the image sets it up', function () {
-    config(['cortendesk.downloads_accel' => '/_cortendesk_downloads']);
+    config(['ourdesk.downloads_accel' => '/_ourdesk_downloads']);
     $download = makeDownload(['original_name' => 'Support – Client.exe']);
 
     $response = $this->get('/downloads/'.$download->id)->assertOk();
 
-    $response->assertHeader('X-Accel-Redirect', '/_cortendesk_downloads/stored-abc123.exe');
+    $response->assertHeader('X-Accel-Redirect', '/_ourdesk_downloads/stored-abc123.exe');
     $response->assertHeader('X-Content-Type-Options', 'nosniff');
     $response->assertHeader('Content-Type', 'application/octet-stream');
     expect($response->headers->get('Content-Disposition'))
@@ -72,7 +72,7 @@ it('hands the file to nginx with X-Accel-Redirect when the image sets it up', fu
 });
 
 it('still 404s an unpublished build when nginx sends the files', function () {
-    config(['cortendesk.downloads_accel' => '/_cortendesk_downloads']);
+    config(['ourdesk.downloads_accel' => '/_ourdesk_downloads']);
     $download = makeDownload(['is_published' => false]);
 
     $this->get('/downloads/'.$download->id)
@@ -168,7 +168,7 @@ it('accepts a 90 MB AppImage under the default 512 MB limit (#84)', function () 
 
 it('names the configured limit when a build is too large (#84)', function () {
     Storage::fake(ClientDownload::DISK);
-    config(['cortendesk.downloads_max_kb' => 2048]);
+    config(['ourdesk.downloads_max_kb' => 2048]);
 
     Livewire::actingAs(User::factory()->admin()->create())
         ->test(ClientDownloadManager::class)
@@ -183,7 +183,7 @@ it('names the configured limit when a build is too large (#84)', function () {
 });
 
 it('hands the browser what it needs to refuse a file before uploading it (#192)', function () {
-    config(['cortendesk.downloads_max_kb' => 2048]);
+    config(['ourdesk.downloads_max_kb' => 2048]);
 
     Livewire::actingAs(User::factory()->admin()->create())
         ->test(ClientDownloadManager::class)
@@ -226,7 +226,7 @@ it('keeps the upload URL valid for longer as the limit grows (#192)', function (
     };
 
     expect(config('livewire.temporary_file_upload.max_upload_time'))->toBe(60)
-        ->and($minutes(['CORTENDESK_DOWNLOADS_MAX_MB' => '100']))->toBe(60)
-        ->and($minutes(['CORTENDESK_DOWNLOADS_MAX_MB' => '10240']))->toBe(1200)
-        ->and($minutes(['CORTENDESK_DOWNLOADS_MAX_MB' => '102400']))->toBe(1440);
+        ->and($minutes(['OURDESK_DOWNLOADS_MAX_MB' => '100']))->toBe(60)
+        ->and($minutes(['OURDESK_DOWNLOADS_MAX_MB' => '10240']))->toBe(1200)
+        ->and($minutes(['OURDESK_DOWNLOADS_MAX_MB' => '102400']))->toBe(1440);
 });

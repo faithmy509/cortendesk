@@ -19,9 +19,9 @@ class DockerSeeder extends Seeder
         }
 
         User::create([
-            'username' => env('CORTENDESK_ADMIN_USER', 'admin'),
+            'username' => env('OURDESK_ADMIN_USER', 'admin'),
             'name' => 'Administrator',
-            'password' => env('CORTENDESK_ADMIN_PASSWORD', 'changeme'),
+            'password' => env('OURDESK_ADMIN_PASSWORD', 'changeme'),
             'is_admin' => true,
         ]);
     }

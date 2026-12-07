@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
 /** Detect device presence transitions for Apprise notifications. */
 class CheckDeviceNotifications extends Command
 {
-    protected $signature = 'cortendesk:check-device-notifications';
+    protected $signature = 'ourdesk:check-device-notifications';
 
     protected $description = 'Detect device offline/recovery transitions for Apprise notifications';
 

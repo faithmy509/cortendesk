@@ -45,7 +45,7 @@ return [
     'path_relay_hint' => 'Via de relay van deze server: :size.',
     'path_relay_requested_hint' => 'Via een relay opgezet. De relay van deze server heeft het niet gemeld.',
     'path_unknown' => 'Onbekend',
-    'path_unknown_hint' => 'Niet gemeld. Vereist RustDesk 1.5 op het apparaat en CortenDesk Server 1.3.0. Directe IP-toegang wordt nooit gemeld.',
+    'path_unknown_hint' => 'Niet gemeld. Vereist RustDesk 1.5 op het apparaat en OurDesk Server 1.3.0. Directe IP-toegang wordt nooit gemeld.',
     'result' => 'Resultaat',
     'rows_per_page' => 'Rijen per pagina',
     'search_device_id_from_ip' => 'Zoek apparaat-ID, van, IP, opmerking…',

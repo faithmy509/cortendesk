@@ -45,7 +45,7 @@ return [
     'path_relay_hint' => 'A szerver relay-e továbbította: :size.',
     'path_relay_requested_hint' => 'Relay-en keresztül épült fel. A szerver relay-e nem jelentette.',
     'path_unknown' => 'Ismeretlen',
-    'path_unknown_hint' => 'Nincs jelentve. RustDesk 1.5 kell az eszközön és CortenDesk Server 1.3.0. A közvetlen IP-hozzáférést soha nem jelenti.',
+    'path_unknown_hint' => 'Nincs jelentve. RustDesk 1.5 kell az eszközön és OurDesk Server 1.3.0. A közvetlen IP-hozzáférést soha nem jelenti.',
     'result' => 'Eredmény',
     'rows_per_page' => 'Sorok oldalanként',
     'search_device_id_from_ip' => 'Keresés: eszközazonosító, forrás, IP, megjegyzés…',

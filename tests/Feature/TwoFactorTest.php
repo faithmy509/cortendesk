@@ -206,7 +206,7 @@ it('lets an admin reset a user\'s 2FA and audits it', function () {
 it('resets 2FA via the break-glass CLI command', function () {
     [$user] = enableTwoFactor(User::factory()->create(['username' => 'lockedout']));
 
-    $this->artisan('cortendesk:2fa-reset lockedout')->assertSuccessful();
+    $this->artisan('ourdesk:2fa-reset lockedout')->assertSuccessful();
 
     expect($user->fresh()->totp_enabled)->toBeFalse()
         ->and($user->fresh()->recoveryCodes()->count())->toBe(0);
@@ -218,10 +218,10 @@ it('turns the 2FA requirement off via the break-glass CLI command', function () 
     Setting::put('two_factor_required', '1');
     Setting::put('two_factor_required_admins', '1');
 
-    $this->artisan('cortendesk:2fa-requirement status')
+    $this->artisan('ourdesk:2fa-requirement status')
         ->expectsOutputToContain('yes')->assertSuccessful();
 
-    $this->artisan('cortendesk:2fa-requirement off')->assertSuccessful();
+    $this->artisan('ourdesk:2fa-requirement off')->assertSuccessful();
 
     expect(Setting::get('two_factor_required'))->toBe('0')
         ->and(Setting::get('two_factor_required_admins'))->toBe('0');
@@ -236,9 +236,9 @@ it('points 2fa-reset at the requirement command when there is nothing to reset',
     Setting::put('two_factor_required', '1');
     User::factory()->create(['username' => 'stuck']);
 
-    $this->artisan('cortendesk:2fa-reset stuck')
+    $this->artisan('ourdesk:2fa-reset stuck')
         ->expectsOutputToContain('REQUIRES two-factor authentication')
-        ->expectsOutputToContain('cortendesk:2fa-requirement off')
+        ->expectsOutputToContain('ourdesk:2fa-requirement off')
         ->assertSuccessful();
 });
 

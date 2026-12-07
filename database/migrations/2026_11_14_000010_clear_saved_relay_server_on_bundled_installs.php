@@ -16,7 +16,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (config('cortendesk.embedded_server')) {
+        if (config('ourdesk.embedded_server')) {
             DB::table('settings')->where('key', 'relay_server')->delete();
         }
     }

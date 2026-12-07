@@ -25,7 +25,7 @@ return [
     'connect_with_rustdesk' => '使用 RustDesk 连接',
     'connections' => '连接',
     'console' => '控制台',
-    'cortendesk' => 'CortenDesk',
+    'ourdesk' => 'OurDesk',
     'count_devices' => ':count 台设备',
     'count_entries' => ':count 个条目',
     'count_files' => ':count 个文件',

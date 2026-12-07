@@ -10,15 +10,15 @@ use Illuminate\Support\Facades\Cache;
  */
 
 it('scheduler heartbeat command updates the cache', function () {
-    Cache::forget('cortendesk:diagnostics:scheduler-heartbeat');
+    Cache::forget('ourdesk:diagnostics:scheduler-heartbeat');
 
-    $this->artisan('cortendesk:diagnostics-heartbeat')->assertExitCode(0);
+    $this->artisan('ourdesk:diagnostics-heartbeat')->assertExitCode(0);
 
-    $this->assertNotNull(Cache::get('cortendesk:diagnostics:scheduler-heartbeat'));
+    $this->assertNotNull(Cache::get('ourdesk:diagnostics:scheduler-heartbeat'));
 });
 
 it('invalid scheduler heartbeat is treated as stale', function () {
-    Cache::put('cortendesk:diagnostics:scheduler-heartbeat', 'not-a-date');
+    Cache::put('ourdesk:diagnostics:scheduler-heartbeat', 'not-a-date');
 
     $report = app(FleetDiagnostics::class)->report();
 

@@ -29,7 +29,7 @@ class ShareController extends Controller
 {
     public function show(): Response
     {
-        abort_unless(config('cortendesk.share_links'), 404);
+        abort_unless(config('ourdesk.share_links'), 404);
 
         $messages = array_replace(
             (array) trans('webclient', [], 'en'),
@@ -47,7 +47,7 @@ class ShareController extends Controller
     /** Claim a viewer slot and hand out what the web client needs to connect. */
     public function start(Request $request): JsonResponse
     {
-        abort_unless(config('cortendesk.share_links'), 404);
+        abort_unless(config('ourdesk.share_links'), 404);
         $share = DeviceShare::findUsableByToken((string) $request->input('token', ''));
         if (! $share) {
             return $this->refuse(404, 'link_invalid');
@@ -99,7 +99,7 @@ class ShareController extends Controller
      */
     public function ping(Request $request): JsonResponse
     {
-        abort_unless(config('cortendesk.share_links'), 404);
+        abort_unless(config('ourdesk.share_links'), 404);
         $session = $this->session($request);
         if (! $session) {
             return $this->refuse(410, 'link_ended');
@@ -131,7 +131,7 @@ class ShareController extends Controller
     /** The share page was closed. */
     public function end(Request $request): JsonResponse
     {
-        abort_unless(config('cortendesk.share_links'), 404);
+        abort_unless(config('ourdesk.share_links'), 404);
         $this->session($request)?->forceFill(['ended_at' => now()])->save();
 
         return response()->json(['ok' => true])->header('Cache-Control', 'no-store');

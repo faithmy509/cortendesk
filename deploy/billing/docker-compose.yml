@@ -1,8 +1,8 @@
 services:
   billing:
     build: .
-    image: cortendesk-billing:latest
-    container_name: cortendesk-billing
+    image: ourdesk-billing:latest
+    container_name: ourdesk-billing
     restart: unless-stopped
     ports:
       - "8090:8080"

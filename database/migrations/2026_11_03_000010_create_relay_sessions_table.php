@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * How each connection got through (issue #130).
  *
- * relay_sessions: what CortenDesk Server's relay (hbbr) reports about every
+ * relay_sessions: what OurDesk Server's relay (hbbr) reports about every
  * session it carries, keyed by its uuid. A connection whose session ran
  * through it points at that row.
  *

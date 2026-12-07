@@ -158,7 +158,7 @@ return [
     'release_id_not_found' => 'Serwer ID nie zna :id; jest już wolny.',
     'release_id_released' => 'ID :id zwolniony. Komputer może go teraz zarejestrować.',
     'release_id_released_online' => 'ID :id zwolniony. Komputer, który go używał, był online i odzyska go, jeśli nadal działa.',
-    'release_id_unavailable' => 'Nie można połączyć się z serwerem ID. Zwolnienie ID wymaga serwera dołączonego do CortenDesk w wersji 1.4.0 lub nowszej.',
+    'release_id_unavailable' => 'Nie można połączyć się z serwerem ID. Zwolnienie ID wymaga serwera dołączonego do OurDesk w wersji 1.4.0 lub nowszej.',
     'remove_from_book' => 'Usuń z :book',
     'remove_from_this_address_book' => 'Usuń z tej książki adresowej',
     'remove_this_device_from_book' => 'Usunąć to urządzenie z :book?',

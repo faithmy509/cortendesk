@@ -8,7 +8,7 @@
 *
 * Date: 2025-12-26
 *
-* Modified for CortenDesk: the @font-face rule lists only the woff2 and
+* Modified for OurDesk: the @font-face rule lists only the woff2 and
 * woff files, which are the ones shipped alongside this stylesheet, and
 * four AI-vendor brand icon class rules are removed (unused; their names
 * trip the release export's string scan). The glyphs remain in the font

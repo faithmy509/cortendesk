@@ -15,5 +15,5 @@ paths = [
   '''^public/assets/vendor/''',
 ]
 regexes = [
-  '''PREFS_KEY = 'cortendesk\.rdprefs\.v1';''',
+  '''PREFS_KEY = 'ourdesk\.rdprefs\.v1';''',
 ]

@@ -2,10 +2,10 @@
 
     <a href="{{ route('overview') }}" class="rd-sidebar-logo">
         <span class="rd-logo-lg">
-            <img src="{{ asset('assets/images/cortendesk-logo-light.svg') }}" alt="CortenDesk" height="24"/>
+            <img src="{{ asset('assets/images/ourdesk-logo-light.svg') }}" alt="OurDesk" height="24"/>
         </span>
         <span class="rd-logo-sm">
-            <img src="{{ asset('assets/images/cortendesk-sm.svg') }}" alt="CortenDesk" height="52" class="mx-auto d-block"/>
+            <img src="{{ asset('assets/images/ourdesk-sm.svg') }}" alt="OurDesk" height="52" class="mx-auto d-block"/>
         </span>
     </a>
 
@@ -63,16 +63,16 @@
                 </li>
             @endif
 
-            @if (config('cortendesk.native_webclient'))
+            @if (config('ourdesk.native_webclient'))
                 <li class="rd-nav-item">
-                    <a href="{{ route('webclient') }}" target="cortendesk-webclient" rel="noopener" class="rd-nav-link">
+                    <a href="{{ route('webclient') }}" target="ourdesk-webclient" rel="noopener" class="rd-nav-link">
                         <i class="ri-global-line"></i>
                         <span> {{ __('common.web_client') }} </span>
                     </a>
                 </li>
-            @elseif (config('cortendesk.webclient_url'))
+            @elseif (config('ourdesk.webclient_url'))
                 <li class="rd-nav-item">
-                    <a href="{{ config('cortendesk.webclient_url') }}" target="_blank" rel="noopener" class="rd-nav-link">
+                    <a href="{{ config('ourdesk.webclient_url') }}" target="_blank" rel="noopener" class="rd-nav-link">
                         <i class="ri-global-line"></i>
                         <span> {{ __('common.web_client') }} </span>
                     </a>
@@ -165,7 +165,7 @@
                 </li>
 
                 @php
-                    $rdgenUrl = \App\Models\Setting::get('rdgen_url', config('cortendesk.rdgen_url'));
+                    $rdgenUrl = \App\Models\Setting::get('rdgen_url', config('ourdesk.rdgen_url'));
                 @endphp
                 @if ($rdgenUrl)
                     <li class="rd-nav-item">
@@ -180,16 +180,9 @@
 
     </div>
 
-    {{-- Pinned under the scrolling menu: the sponsor link for everyone, then
-         the release status for whoever can act on it. --}}
+    {{-- Pinned under the scrolling menu: the release status for whoever can
+         act on it. --}}
     <div class="rd-sidebar-foot">
-        <a href="https://cortendesk.com/sponsor" target="_blank" rel="noopener" class="rd-nav-link rd-sidebar-sponsor"
-           title="{{ __('nav.sponsor_cortendesk_title') }}">
-            <i class="ri-heart-3-line"></i>
-            <span>{{ __('nav.sponsor_cortendesk') }}</span>
-            <i class="ri-arrow-right-up-line rd-sidebar-sponsor-ext"></i>
-        </a>
-
         @if ($canSettings)
             @php
                 $rdUpgrade = \App\Support\UpdateChecker::upgradeAvailable();
@@ -200,13 +193,13 @@
             @endphp
             <div class="rd-sidebar-version">
                 <button type="button" class="rd-sidebar-version-num" data-bs-toggle="modal" data-bs-target="#rd-about"
-                        title="{{ __('nav.about_cortendesk') }}">v{{ config('cortendesk.api_version') }}</button>
+                        title="{{ __('nav.about_ourdesk') }}">v{{ config('ourdesk.api_version') }}</button>
                 {{-- With the update check off there is nothing to report. With an
                      upgrade out, the badge says it. --}}
                 @if (\App\Support\UpdateChecker::enabled() && ! $rdUpgrade)
                     <button type="button" class="rd-sidebar-status {{ $rdChecked ? 'rd-sidebar-status-ok' : 'rd-sidebar-status-unknown' }}"
                             data-bs-toggle="modal" data-bs-target="#rd-about"
-                            title="{{ __('nav.cortendesk_compares_running_version_agai') }}">
+                            title="{{ __('nav.ourdesk_compares_running_version_agai') }}">
                         @if ($rdChecked)
                             <i class="ri-check-line"></i>{{ __('nav.up_to_date') }}
                         @else

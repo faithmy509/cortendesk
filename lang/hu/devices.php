@@ -158,7 +158,7 @@ return [
     'release_id_not_found' => 'Az azonosítószerver nem ismeri a(z) :id azonosítót; már szabad.',
     'release_id_released' => 'A(z) :id azonosító felszabadítva. Egy gép most regisztrálhatja.',
     'release_id_released_online' => 'A(z) :id azonosító felszabadítva. Az azt használó gép online volt, és visszaveszi, ha tovább fut.',
-    'release_id_unavailable' => 'Az azonosítószerver nem érhető el. Az azonosító felszabadításához a CortenDeskkel szállított szerver 1.4.0-s vagy újabb verziója kell.',
+    'release_id_unavailable' => 'Az azonosítószerver nem érhető el. Az azonosító felszabadításához a OurDeskkel szállított szerver 1.4.0-s vagy újabb verziója kell.',
     'remove_from_book' => 'Eltávolítás innen: :book',
     'remove_from_this_address_book' => 'Eltávolítás ebből a címjegyzékből',
     'remove_this_device_from_book' => 'Eltávolítja az eszközt a(z) :book címjegyzékből?',

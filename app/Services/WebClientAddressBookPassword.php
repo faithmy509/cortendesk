@@ -28,8 +28,8 @@ class WebClientAddressBookPassword
 {
     public static function enabled(): bool
     {
-        return (bool) config('cortendesk.native_webclient')
-            && (bool) config('cortendesk.webclient_address_book_passwords');
+        return (bool) config('ourdesk.native_webclient')
+            && (bool) config('ourdesk.webclient_address_book_passwords');
     }
 
     /**

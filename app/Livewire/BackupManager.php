@@ -222,7 +222,7 @@ class BackupManager extends Component
         $this->authorizeConsole('setting', 'rw');
         $this->saved = false;
 
-        $code = Artisan::call('cortendesk:backup');
+        $code = Artisan::call('ourdesk:backup');
         $output = trim(Artisan::output());
 
         // The command writes the console log entry, with the outcome.
@@ -362,11 +362,11 @@ class BackupManager extends Component
             'canManage' => $canManage,
             'backups' => $list,
             'directoryError' => $directoryError,
-            'directory' => (string) config('cortendesk.backups_path'),
+            'directory' => (string) config('ourdesk.backups_path'),
             'lastResult' => $last,
             'targets' => collect(BackupService::TARGETS)->map(fn ($label, $code) => Label::get('backup_target', $code, $label))->all(),
             'defaultKeep' => BackupService::DEFAULT_KEEP,
-            'includesServerFiles' => (string) config('cortendesk.rustdesk_dir') !== '' && is_dir((string) config('cortendesk.rustdesk_dir')),
+            'includesServerFiles' => (string) config('ourdesk.rustdesk_dir') !== '' && is_dir((string) config('ourdesk.rustdesk_dir')),
         ]);
     }
 }

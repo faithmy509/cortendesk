@@ -35,7 +35,7 @@ return [
     'sign_in_page_preview' => 'Podgląd strony logowania',
     'stored_file_is_missing_from' => 'Zapisanego pliku brakuje w wolumenie pobierania. Prześlij go ponownie.',
     'that_file_was_rejected_before' => 'Ten plik został odrzucony przed zakończeniem przesyłania — niemal zawsze dlatego, że przekracza limit :mb MB.',
-    'then_upload_it_here_cortendesk' => ', a następnie prześlij go tutaj. CortenDesk odczytuje platformę z nazwy pliku i pokazuje odpowiednią ikonę na stronie logowania.',
+    'then_upload_it_here_ourdesk' => ', a następnie prześlij go tutaj. OurDesk odczytuje platformę z nazwy pliku i pokazuje odpowiednią ikonę na stronie logowania.',
     'up_to_mb_mb_platform' => 'Do :mb MB. Platforma poniżej jest uzupełniana na podstawie nazwy pliku — zmień ją, jeśli odgadnięto źle.',
     'upload' => 'Prześlij',
     'upload_build' => 'Prześlij kompilację',

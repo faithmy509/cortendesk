@@ -1,4 +1,4 @@
-// CortenDesk web client — main-thread UI shell: top bar, command dock, side panel, connect overlay.
+// OurDesk web client — main-thread UI shell: top bar, command dock, side panel, connect overlay.
 //
 // DOM id contract (the Blade view provides some; each is created here if missing, and
 // #rd-canvas / #rd-side / #rd-overlay are normalized INTO #rd-viewport on mount):
@@ -187,7 +187,7 @@ type Els = ConnectCardEls & {
   statPlatform: HTMLElement;
 };
 
-const HOME_SCREEN_HINT_KEY = 'cortendesk.rdhomescreenhint.v1';
+const HOME_SCREEN_HINT_KEY = 'ourdesk.rdhomescreenhint.v1';
 
 /**
  * Offer Add to Home Screen: an iPhone/iPod browser tab (no fullscreen API),
@@ -676,7 +676,7 @@ export class RdApp {
       <div class="rd-tb-brand">
         <img src="/rdclient/logo.png" alt="" width="30" height="30">
         <span class="rd-tb-brandtext">
-          <span class="rd-tb-name">Corten<span>Desk</span></span>
+          <span class="rd-tb-name">Our<span>Desk</span></span>
           <span class="rd-tb-sub">${htl('rustdesk_remote_console')}</span>
         </span>
       </div>
@@ -3058,7 +3058,7 @@ export class RdApp {
           !!parseVirtualDisplayCapability(this.peerPlatform, this.platformAdditions);
         this.el.btnMonitors.hidden = this.displays.length < 2 && !hasDisplayControls;
         this.syncBar();
-        document.title = `${this.peerId} — CortenDesk`;
+        document.title = `${this.peerId} — OurDesk`;
         break;
       }
       case 'switchDisplay': {
@@ -3471,7 +3471,7 @@ export class RdApp {
    * Apply a peer-advertised permission to the chrome.
    *
    * The peer is the only thing that ENFORCES these — a server policy (a
-   * CortenDesk strategy, or the user's own settings) is applied on the
+   * OurDesk strategy, or the user's own settings) is applied on the
    * controlled machine, and it will refuse the capability whatever this client
    * does. Gating here is purely so the operator sees a disabled control instead
    * of clicking one that silently fails.

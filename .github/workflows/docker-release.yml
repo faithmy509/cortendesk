@@ -1,4 +1,4 @@
-# Build and publish the CortenDesk Docker image to GHCR and Docker Hub
+# Build and publish the OurDesk Docker image to GHCR and Docker Hub
 # whenever a GitHub release is published. Pre-releases get their version tag
 # only; stable releases also move :latest and :<major>.<minor>.
 #
@@ -41,7 +41,7 @@ jobs:
         with:
           images: |
             ghcr.io/${{ github.repository }}
-            docker.io/${{ secrets.DOCKERHUB_USERNAME }}/cortendesk
+            docker.io/${{ secrets.DOCKERHUB_USERNAME }}/ourdesk
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}

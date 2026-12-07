@@ -27,7 +27,7 @@ class ClientLink
     {
         // Device lists build a link per row; read the setting once.
         return once(fn () => self::normalize(
-            (string) Setting::get(self::SETTING, (string) config('cortendesk.client_url_scheme'))
+            (string) Setting::get(self::SETTING, (string) config('ourdesk.client_url_scheme'))
         ) ?: self::DEFAULT);
     }
 

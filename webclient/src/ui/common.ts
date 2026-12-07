@@ -49,7 +49,7 @@ export const QUALITY = { best: 4, balanced: 3, speed: 2 } as const; // ImageQual
  * (window.__RD__.version) and read via overlayVersion() below.
  *
  * The web client is not released independently — it only ships inside a
- * CortenDesk release — so it carries the project version rather than one of
+ * OurDesk release — so it carries the project version rather than one of
  * its own. Taking it at runtime matters: the bundle is rebuilt only when
  * webclient/src changes, so a version baked in at build time would still claim
  * the older release on every release that did not touch the client.
@@ -149,7 +149,7 @@ export function cursorCss(pngDataUrl: string, hotx: number, hoty: number): strin
 // "Save password" persists only h1 = SHA256(pw||salt) (hex), keyed by device —
 // never the plaintext. h1 is a per-device login credential (same thing the
 // native RustDesk client stores), so it is scoped per peerId.
-const SAVED_PW_PREFIX = 'cortendesk.rdpw.';
+const SAVED_PW_PREFIX = 'ourdesk.rdpw.';
 /** The page's device has an address-book password the user may sign in with. */
 export function addressBookReady(g: RdGlobalConfig | undefined, peerId: string): boolean {
   return !!g?.addressBook?.available && !!peerId && normalizePeerId(g.peerId ?? '') === peerId;

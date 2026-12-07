@@ -1,6 +1,6 @@
 {
-  "name": "CortenDesk Web Client",
-  "short_name": "CortenDesk",
+  "name": "OurDesk Web Client",
+  "short_name": "OurDesk",
   "display": "standalone",
   "scope": "/",
   "background_color": "#000000",

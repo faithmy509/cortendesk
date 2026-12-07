@@ -25,7 +25,7 @@ return [
     'connect_with_rustdesk' => 'Kapcsolódás RustDeskkel',
     'connections' => 'Kapcsolatok',
     'console' => 'Konzol',
-    'cortendesk' => 'CortenDesk',
+    'ourdesk' => 'OurDesk',
     'count_devices' => ':count eszköz|:count eszköz',
     'count_entries' => ':count bejegyzés|:count bejegyzés',
     'count_files' => ':count fájl|:count fájl',

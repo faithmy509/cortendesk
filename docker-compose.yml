@@ -1,4 +1,4 @@
-# CortenDesk + MySQL. One image: console, ID server and relay.
+# OurDesk + MySQL. One image: console, ID server and relay.
 #
 # Set APP_URL to the address your clients and browsers reach — everything else
 # is derived from it, including what hbbs tells clients about the relay. Leave
@@ -9,7 +9,7 @@
 #     -e APP_URL=http://your-host:8080 -v cortendesk-data:/data \
 #     ghcr.io/marcpope/cortendesk:latest
 services:
-  cortendesk:
+  ourdesk:
     build: .
     ports:
       - "8080:8080"
@@ -32,21 +32,21 @@ services:
       DB_PASSWORD: cortendesk-change-me
       # The ID server, relay and key default to this host and the key pair in
       # the volume. Set them only to point at servers you run yourself, with
-      # CORTENDESK_EMBEDDED_SERVER: "false".
+      # OURDESK_EMBEDDED_SERVER: "false".
       #
-      # CORTENDESK_EMBEDDED_SERVER: "false"
-      # CORTENDESK_ID_SERVER: hbbs.example.com:21116
-      # CORTENDESK_RELAY_SERVER: hbbs.example.com:21117
-      # CORTENDESK_PUBLIC_KEY: ""
+      # OURDESK_EMBEDDED_SERVER: "false"
+      # OURDESK_ID_SERVER: hbbs.example.com:21116
+      # OURDESK_RELAY_SERVER: hbbs.example.com:21117
+      # OURDESK_PUBLIC_KEY: ""
       #
       # Largest installer System -> Client Downloads accepts, in MB. nginx and
       # PHP inside the container are sized from it at boot.
-      # CORTENDESK_DOWNLOADS_MAX_MB: "512"
+      # OURDESK_DOWNLOADS_MAX_MB: "512"
       #
       # Web client wss endpoints as seen by BROWSERS. Derived from APP_URL when
       # empty; set them if your TLS proxy serves them somewhere else.
-      CORTENDESK_WS_ID_URL: ""
-      CORTENDESK_WS_RELAY_URL: ""
+      OURDESK_WS_ID_URL: ""
+      OURDESK_WS_RELAY_URL: ""
     volumes:
       - cortendesk-data:/data
       # Upgrading from separate hbbs/hbbr containers? Mount their data

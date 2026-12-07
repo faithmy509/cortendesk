@@ -60,7 +60,7 @@ class RelayLimits
     /** The bundled relay runs here, so there is something to configure. */
     public static function available(): bool
     {
-        return (bool) config('cortendesk.embedded_server') && (string) config('cortendesk.rustdesk_dir') !== '';
+        return (bool) config('ourdesk.embedded_server') && (string) config('ourdesk.rustdesk_dir') !== '';
     }
 
     /**

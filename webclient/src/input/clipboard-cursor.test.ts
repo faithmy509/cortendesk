@@ -15,7 +15,7 @@ function clip(over: Partial<Clipboard>): Clipboard {
   };
 }
 
-// `printf 'hello cortendesk' > f && zstd --no-check f` — frame header carries
+// `printf 'hello ourdesk' > f && zstd --no-check f` — frame header carries
 // the content size (0x10), matching RustDesk's bulk-compressor output.
 const ZSTD_HELLO = Uint8Array.from([
   0x28, 0xb5, 0x2f, 0xfd, 0x20, 0x10, 0x81, 0x00, 0x00,
@@ -46,7 +46,7 @@ describe('decodeClipboardText', () => {
   it('zstd-decompresses compressed Text after initZstd', async () => {
     await initZstd();
     const c = clip({ compress: true, content: ZSTD_HELLO });
-    expect(decodeClipboardText(c)).toBe('hello cortendesk');
+    expect(decodeClipboardText(c)).toBe('hello ourdesk');
   });
 });
 

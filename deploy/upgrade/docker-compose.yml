@@ -1,9 +1,9 @@
-# 升级后的 compose：与 trial 版本完全相同的端口、卷和环境变量，
-# 只把 image 换成本地构建的自定义镜像。放在 ~/cortendesk-trial/ 使用。
+# OurDesk 品牌版 compose（与 deploy.sh 内置内容一致）。放在 ~/ourdesk-trial/ 使用。
+# 注意：deploy.sh 会自己写入这份内容，不必单独上传；此处仅为留档/参考。
 services:
-  cortendesk:
-    image: cortendesk:quota-validity
-    container_name: cortendesk
+  ourdesk:
+    image: ourdesk:brand
+    container_name: ourdesk
     ports:
       - "8080:8080"
       - "21115:21115"
@@ -12,9 +12,9 @@ services:
       - "21117:21117"
     environment:
       APP_URL: ${APP_URL:?set APP_URL in .env}
-      CORTENDESK_ADMIN_USER: ${CORTENDESK_ADMIN_USER:-admin}
-      CORTENDESK_ADMIN_PASSWORD: ${CORTENDESK_ADMIN_PASSWORD:?set a strong password in .env}
-      CORTENDESK_UPDATE_CHECK: "false"
+      OURDESK_ADMIN_USER: ${OURDESK_ADMIN_USER:-admin}
+      OURDESK_ADMIN_PASSWORD: ${OURDESK_ADMIN_PASSWORD:?set a strong password in .env}
+      OURDESK_UPDATE_CHECK: "false"
     volumes:
       - cortendesk-data:/data
     ulimits:

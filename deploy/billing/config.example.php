@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 /**
  * 自动发货中间层配置。复制为 config.php 后按实际情况修改。
- * 所有时间均按北京时间（UTC+8）计算，与 CortenDesk 有效期字段保持一致。
+ * 所有时间均按北京时间（UTC+8）计算，与 OurDesk 有效期字段保持一致。
  */
 return [
     // 发卡平台回调时必须在请求头带上 X-Api-Key: <这个值>
     'api_key' => 'change-this-to-a-long-random-string',
 
-    // CortenDesk Admin API。同机 Docker 部署用 host.docker.internal；
-    // 若中间层与 cortendesk 在同一 compose 网络，可改成 http://cortendesk:8080/api/v1
+    // OurDesk Admin API。同机 Docker 部署用 host.docker.internal；
+    // 若中间层与 ourdesk 在同一 compose 网络，可改成 http://ourdesk:8080/api/v1
     'admin_api' => [
         'base_url' => 'http://host.docker.internal:8080/api/v1',
         // 后台 Settings → API Tokens 创建，权限勾 user: rw，明文只显示一次

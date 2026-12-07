@@ -16,7 +16,7 @@ use Illuminate\Console\Command;
  */
 class EnforceUserValidity extends Command
 {
-    protected $signature = 'cortendesk:enforce-user-validity';
+    protected $signature = 'ourdesk:enforce-user-validity';
 
     protected $description = 'Disconnect live sessions whose owner is outside its service window';
 

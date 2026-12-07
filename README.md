@@ -1,12 +1,12 @@
-# CortenDesk
+# OurDesk
 
 **A complete, self-hosted drop-in replacement for the open-source RustDesk server — ID server, relay and professional console in one image, with a fully native in-browser remote desktop client.**
 
-<img width="100%" alt="CortenDesk - A Rust Desk Pro Console Alternative made entriely for the Open Source Rust Desk Server, API Relay and Client hbbs/hbbr" src="https://github.com/user-attachments/assets/7eb7ad86-48f5-42ea-b2d6-662a2a8a1dab" />
+<img width="100%" alt="OurDesk - A Rust Desk Pro Console Alternative made entriely for the Open Source Rust Desk Server, API Relay and Client hbbs/hbbr" src="https://github.com/user-attachments/assets/7eb7ad86-48f5-42ea-b2d6-662a2a8a1dab" />
 
-### CortenDesk is everything a self-hosted RustDesk deployment needs, in a single container: the ID/rendezvous server (`hbbs`), the relay (`hbbr`), and a clean, professional console — device fleet management, users and scoped access, address books, audit logs, and a web client that can view, control, and transfer files to your devices straight from the browser. No installer, no Electron, no paid tier. Stock RustDesk clients connect to it unchanged.
+### OurDesk is everything a self-hosted RustDesk deployment needs, in a single container: the ID/rendezvous server (`hbbs`), the relay (`hbbr`), and a clean, professional console — device fleet management, users and scoped access, address books, audit logs, and a web client that can view, control, and transfer files to your devices straight from the browser. No installer, no Electron, no paid tier. Stock RustDesk clients connect to it unchanged.
 
-**It replaces the open-source server, and fixes what that server gets wrong.** The bundled `hbbs`/`hbbr` are [CortenDesk Server](https://github.com/marcpope/cortendesk-server), our AGPL fork of `rustdesk-server`. The headline fix: the open-source `hbbs` never completes the signalling key exchange that RustDesk clients 1.4.1 and newer start whenever they are signed in to a console, so **every connection from a signed-in client fails** with `Failed to secure tcp: deadline has elapsed` — which breaks the address book, the main reason to sign in at all. Upstream treats that as out of scope. We implemented the missing half.
+**It replaces the open-source server, and fixes what that server gets wrong.** The bundled `hbbs`/`hbbr` are [OurDesk Server](https://github.com/marcpope/cortendesk-server), our AGPL fork of `rustdesk-server`. The headline fix: the open-source `hbbs` never completes the signalling key exchange that RustDesk clients 1.4.1 and newer start whenever they are signed in to a console, so **every connection from a signed-in client fails** with `Failed to secure tcp: deadline has elapsed` — which breaks the address book, the main reason to sign in at all. Upstream treats that as out of scope. We implemented the missing half.
 
 **Note: It is no longer recommended to use the official hbbs/hbbr server from Rust Desk due to bugs not fixed. Use the bundled one instead.**
 
@@ -16,11 +16,11 @@ Built on Laravel + Livewire with precompiled assets: **there is no frontend buil
 
 **Console**
 - **Devices** — live fleet with presence, platform icons, aliases, device groups ("folders"), pre-registration, and a recycle bin. One-click connect via `rustdesk://` deep links (the scheme is a setting, for clients built with rdgen) or the built-in web client. Pick your own table columns (CPU, memory, IP, UUID and more — saved per user), export the current view to CSV, and multi-select rows to bulk-delete or add devices to an address book. Each device has a detail page with a hardware summary, a map of who it connected to and from, its file transfers, alarms, notifications and address books, and a button that frees its ID on the bundled ID server so a reinstalled machine can take it back.
-- **Server access control** — with the embedded ID server (or CortenDesk Server 1.1.0+), limit the server to devices you approved, and mark devices incoming only so they can be controlled but cannot start sessions. New devices can land in a default group, and a pending device can be approved automatically when its user signs in. The ID server enforces both. It also reports each device's LAN address seen during connection setup, shown as an optional LAN IP column. See [CortenDesk Server](https://github.com/marcpope/cortendesk-server#device-policy-from-a-cortendesk-console).
+- **Server access control** — with the embedded ID server (or OurDesk Server 1.1.0+), limit the server to devices you approved, and mark devices incoming only so they can be controlled but cannot start sessions. New devices can land in a default group, and a pending device can be approved automatically when its user signs in. The ID server enforces both. It also reports each device's LAN address seen during connection setup, shown as an optional LAN IP column. See [OurDesk Server](https://github.com/marcpope/cortendesk-server#device-policy-from-a-cortendesk-console).
 - **Users & access scoping** — a detail page per user shows their devices, address books, sign-ins, console actions and connections. Admins see everything; regular users see only their own devices plus device groups granted to them or their user groups. The RustDesk client API is scoped with the same rules.
 - **Address books** — full support for the modern multi-address-book API *and* the legacy API: shared books, share rules (everyone / user / group), tags with colors, a note per entry, and a default password per shared book.
 - **Audit logs** — connections (with the note RustDesk clients can leave at the end of a session, and how each one got through: LAN, direct, WebRTC or relay), file transfers, console logins, and security alarms (brute-force/blocked-access events); filterable, exportable to CSV, with configurable retention and automatic nightly pruning. Optionally every record also goes to the container log as one JSON line, for a log shipper.
-- **Single sign-on (OIDC)** — sign in with Keycloak, Authentik, Entra ID, Okta, Google Workspace or any OpenID Connect provider. Authorization-code flow with PKCE, verified ID tokens, just-in-time account creation with optional approval, an email-domain allowlist, and optional provider sign-out. Password sign-in can be switched off, on the console and in the RustDesk client — and returns by itself if SSO is disabled or left incompletely configured. For a provider that is unreachable while still configured, `CORTENDESK_OIDC_DISABLED=true` forces it off and brings the password form back.
+- **Single sign-on (OIDC)** — sign in with Keycloak, Authentik, Entra ID, Okta, Google Workspace or any OpenID Connect provider. Authorization-code flow with PKCE, verified ID tokens, just-in-time account creation with optional approval, an email-domain allowlist, and optional provider sign-out. Password sign-in can be switched off, on the console and in the RustDesk client — and returns by itself if SSO is disabled or left incompletely configured. For a provider that is unreachable while still configured, `OURDESK_OIDC_DISABLED=true` forces it off and brings the password form back.
 - **Device policies (strategies)** — push client settings to devices from the console: permissions, security and password rules, capture options, and the STUN/TURN servers RustDesk 1.5 uses for WebRTC. Assign to a device, a user or a device group, with the most specific assignment winning. Optionally enforced, so a local change is reverted on the next heartbeat. Duplicate a strategy to start a new one from it. The ID whitelist can take whole device groups, and follows their membership as devices come and go.
 - **Two-factor authentication** — TOTP with single-use recovery codes, optionally required for everyone or for administrators only, with an administrator reset and a break-glass command. The RustDesk client asks for the same code when it signs in with a password.
 - **Delegated administration** — roles with a permission matrix over each console area, so you can grant someone the users screen without handing them the whole console.
@@ -33,7 +33,7 @@ Built on Laravel + Livewire with precompiled assets: **there is no frontend buil
 - **12 languages** — English, Deutsch, Español, Français, Italiano, Magyar, Nederlands, Polski, Português (Brasil), Русский, Slovenčina and 简体中文, including emails and the web client. Each user picks their own; without a choice the console follows the browser.
 
 **Client API**
-- Implements the RustDesk client HTTP API: login/tokens, heartbeat and sysinfo presence, address books, group tab, audit ingestion. Point stock RustDesk clients at CortenDesk as their **API Server** — no client patches needed.
+- Implements the RustDesk client HTTP API: login/tokens, heartbeat and sysinfo presence, address books, group tab, audit ingestion. Point stock RustDesk clients at OurDesk as their **API Server** — no client patches needed.
 
 **Share links**
 - Send someone a secret link to one device. It opens the web client in their browser: no account, no RustDesk. The person at the device accepts the connection in RustDesk's own accept window. You choose how many people may connect at once and how long the link works (15 minutes to 7 days); ending a link disconnects open share pages within half a minute. See [Share links](https://github.com/marcpope/cortendesk/wiki/Share-Links).
@@ -48,7 +48,7 @@ Built on Laravel + Livewire with precompiled assets: **there is no frontend buil
 - Devices that ask for a 2FA code get one prompted for, in desktop and terminal sessions alike.
 - Saved passwords (hashed, never plaintext) with auto-login per device.
 - Best experienced in Chrome/Edge; the desktop stream requires WebCodecs. Voice calls need Chrome or Edge on HTTPS (or `http://localhost`) plus microphone permission.
-- **HTTPS recommended, not required.** This is about video quality, not whether it works: over HTTPS the client uses WebCodecs for hardware-accelerated VP8/VP9/H.264/H.265/AV1, and over plain `http://` it falls back to H.264 through Media Source Extensions, which is not restricted to secure contexts. The fallback is automatic and needs no configuration; it is limited to H.264 and reports no per-frame statistics. `http://localhost` counts as secure. Signalling follows `APP_URL` either way — set it to the address browsers actually use, or override `CORTENDESK_WS_ID_URL` / `CORTENDESK_WS_RELAY_URL` when your WebSocket endpoints live somewhere else.
+- **HTTPS recommended, not required.** This is about video quality, not whether it works: over HTTPS the client uses WebCodecs for hardware-accelerated VP8/VP9/H.264/H.265/AV1, and over plain `http://` it falls back to H.264 through Media Source Extensions, which is not restricted to secure contexts. The fallback is automatic and needs no configuration; it is limited to H.264 and reports no per-frame statistics. `http://localhost` counts as secure. Signalling follows `APP_URL` either way — set it to the address browsers actually use, or override `OURDESK_WS_ID_URL` / `OURDESK_WS_RELAY_URL` when your WebSocket endpoints live somewhere else.
 
 ## Requirements
 
@@ -64,7 +64,7 @@ One image, one command. It brings up the console, the ID server and the relay,
 generates the server key pair on first boot, and wires all three together:
 
 ```bash
-docker run -d --name cortendesk \
+docker run -d --name ourdesk \
   -e APP_URL=https://rd.example.com \
   -p 8080:8080 -p 21115-21117:21115-21117 -p 21116:21116/udp \
   -v cortendesk-data:/data \
@@ -76,8 +76,8 @@ browsers reach, and the ID server, the relay address handed to clients, and the
 web client's WebSocket URLs are all derived from it. Leave it as `localhost` and
 sessions that need the relay will hang.
 
-First boot creates **admin / changeme** (override with `CORTENDESK_ADMIN_USER`
-/ `CORTENDESK_ADMIN_PASSWORD`) and uses SQLite in the `/data` volume — see
+First boot creates **admin / changeme** (override with `OURDESK_ADMIN_USER`
+/ `OURDESK_ADMIN_PASSWORD`) and uses SQLite in the `/data` volume — see
 `docker-compose.yml` for a MySQL setup. Read the generated public key off the
 Settings screen, or from `/data/rustdesk/id_ed25519.pub`; it is what you put in
 each client's **Key** field.
@@ -95,23 +95,23 @@ server to the console's hostname (no port), its API server to
 client's network settings; strategies can't push it). It then connects to `wss://<host>/ws/id` and `/ws/relay` through
 the same proxy as the web client. Those sessions always go through the relay.
 
-**Bringing your own server.** Point CortenDesk at `hbbs`/`hbbr` you already run:
+**Bringing your own server.** Point OurDesk at `hbbs`/`hbbr` you already run:
 
 ```bash
--e CORTENDESK_EMBEDDED_SERVER=false \
--e CORTENDESK_ID_SERVER=hbbs.example.com:21116 \
--e CORTENDESK_RELAY_SERVER=hbbs.example.com:21117 \
--e CORTENDESK_PUBLIC_KEY="<contents of id_ed25519.pub>"
+-e OURDESK_EMBEDDED_SERVER=false \
+-e OURDESK_ID_SERVER=hbbs.example.com:21116 \
+-e OURDESK_RELAY_SERVER=hbbs.example.com:21117 \
+-e OURDESK_PUBLIC_KEY="<contents of id_ed25519.pub>"
 ```
 
 To enforce approved-only access and incoming-only devices there, run
-CortenDesk Server 1.1.0 or later and give both sides the same secret:
-`CORTENDESK_SERVER_SECRET` on the console, and `CORTENDESK_SERVER_SECRET` plus
-`CORTENDESK_CONSOLE_URL` on `hbbs`. The embedded server needs none of this.
-See [CortenDesk Server](https://github.com/marcpope/cortendesk-server#device-policy-from-a-cortendesk-console).
+OurDesk Server 1.1.0 or later and give both sides the same secret:
+`OURDESK_SERVER_SECRET` on the console, and `OURDESK_SERVER_SECRET` plus
+`OURDESK_CONSOLE_URL` on `hbbs`. The embedded server needs none of this.
+See [OurDesk Server](https://github.com/marcpope/cortendesk-server#device-policy-from-a-cortendesk-console).
 
 **Client installer uploads.** System → Client Downloads accepts installers up
-to 512 MB. Change that with `-e CORTENDESK_DOWNLOADS_MAX_MB=1024`; the container
+to 512 MB. Change that with `-e OURDESK_DOWNLOADS_MAX_MB=1024`; the container
 applies it to nginx and PHP at boot, so nothing else needs editing. A reverse
 proxy in front of the container has its own body limit (nginx defaults to 1 MB)
 and must allow the same size.
@@ -120,21 +120,21 @@ and must allow the same size.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `CORTENDESK_BACKUPS_PATH` | `/data/backups` | Where Settings → Backups writes its archives. Keep it in the volume. |
-| `CORTENDESK_CLIENT_URL_SCHEME` | `rustdesk` | Default scheme of the "open in RustDesk" links. A client built with rdgen registers its own app name instead. Settings → Server overrides it. |
-| `CORTENDESK_RUSTDESK_DIR` | `/data/rustdesk` when embedded | The ID server's data directory, so backups carry the key pair and peer database. Empty with external servers. |
-| `CORTENDESK_HTTP_PORT` | `8080` | Port nginx listens on inside the container. The healthcheck and the embedded hbbs follow it. Publish it with `-p <host>:<port>`. |
-| `CORTENDESK_UPDATE_CHECK` | `true` | `false` stops the request to GitHub every 6 hours and hides the "update available" badge and status line. |
-| `CORTENDESK_LOG_LEVEL` | unset | One level for everything: `debug`, `info`, `notice`, `warning`, `error` or `critical`. Sets Laravel's `LOG_LEVEL` and hbbs/hbbr's `RUST_LOG`; `warning` and above also turn off php-fpm's line per request. `LOG_LEVEL` or `RUST_LOG` set on their own still win. |
-| `CORTENDESK_AUDIT_LOG` | `false` | `true` also writes every audit record as one JSON line to the container log, for a log shipper. Lines start with `{"cortendesk_audit":1,`. |
-| `CORTENDESK_AUDIT_LOG_STREAM` | `php://stderr` | Where those lines go. A file path writes there instead. |
-| `CORTENDESK_PRIVATE_KEY_FILE` | unset | A file holding the server's private key (the content of `id_ed25519`), e.g. a Docker secret at `/run/secrets/rustdesk_key`. Installed as the bundled server's key on every start; the public key is derived from it. |
-| `CORTENDESK_WS_TRUSTED_PROXIES` | `127.0.0.1/32` | Proxies whose `X-Forwarded-For` the embedded hbbs and hbbr believe for a WebSocket client (web client, or a desktop client set to WebSocket). The default is the container's own nginx. If your proxy sends `/ws/id` and `/ws/relay` straight to published ports 21118/21119, add its address as the container sees it, e.g. `127.0.0.1/32,172.16.0.0/12`. Comma-separated CIDRs. |
+| `OURDESK_BACKUPS_PATH` | `/data/backups` | Where Settings → Backups writes its archives. Keep it in the volume. |
+| `OURDESK_CLIENT_URL_SCHEME` | `rustdesk` | Default scheme of the "open in RustDesk" links. A client built with rdgen registers its own app name instead. Settings → Server overrides it. |
+| `OURDESK_RUSTDESK_DIR` | `/data/rustdesk` when embedded | The ID server's data directory, so backups carry the key pair and peer database. Empty with external servers. |
+| `OURDESK_HTTP_PORT` | `8080` | Port nginx listens on inside the container. The healthcheck and the embedded hbbs follow it. Publish it with `-p <host>:<port>`. |
+| `OURDESK_UPDATE_CHECK` | `true` | `false` stops the request to GitHub every 6 hours and hides the "update available" badge and status line. |
+| `OURDESK_LOG_LEVEL` | unset | One level for everything: `debug`, `info`, `notice`, `warning`, `error` or `critical`. Sets Laravel's `LOG_LEVEL` and hbbs/hbbr's `RUST_LOG`; `warning` and above also turn off php-fpm's line per request. `LOG_LEVEL` or `RUST_LOG` set on their own still win. |
+| `OURDESK_AUDIT_LOG` | `false` | `true` also writes every audit record as one JSON line to the container log, for a log shipper. Lines start with `{"ourdesk_audit":1,`. |
+| `OURDESK_AUDIT_LOG_STREAM` | `php://stderr` | Where those lines go. A file path writes there instead. |
+| `OURDESK_PRIVATE_KEY_FILE` | unset | A file holding the server's private key (the content of `id_ed25519`), e.g. a Docker secret at `/run/secrets/rustdesk_key`. Installed as the bundled server's key on every start; the public key is derived from it. |
+| `OURDESK_WS_TRUSTED_PROXIES` | `127.0.0.1/32` | Proxies whose `X-Forwarded-For` the embedded hbbs and hbbr believe for a WebSocket client (web client, or a desktop client set to WebSocket). The default is the container's own nginx. If your proxy sends `/ws/id` and `/ws/relay` straight to published ports 21118/21119, add its address as the container sees it, e.g. `127.0.0.1/32,172.16.0.0/12`. Comma-separated CIDRs. |
 | `UDP_PUNCH`, `IPV6_PUNCH` | `Y` | UDP hole punching and IPv6 peer-to-peer for RustDesk 1.5 clients that turn on `enable-udp-punch` or `enable-ipv6-punch`: those sessions can connect directly instead of through the relay. UDP 21116 must be published. `N` turns either off. |
-| `CORTENDESK_WEBCLIENT_AB_PASSWORDS` | `true` | The web client signs in to a device with a password from an address book the user can read, as the desktop client does. `false` always asks. |
-| `CORTENDESK_FPM_MAX_CHILDREN` | `24` | PHP workers. See sizing below. |
-| `CORTENDESK_NGINX_WORKER_CONNECTIONS` | `4096` | Connections per nginx worker. See sizing below. |
-| `CORTENDESK_NOTIFY_TIMEOUT` | `15` | Seconds (1 to 60) a scheduled notification, or a retry of one, waits for Apprise. Sends made while handling a request wait 3. |
+| `OURDESK_WEBCLIENT_AB_PASSWORDS` | `true` | The web client signs in to a device with a password from an address book the user can read, as the desktop client does. `false` always asks. |
+| `OURDESK_FPM_MAX_CHILDREN` | `24` | PHP workers. See sizing below. |
+| `OURDESK_NGINX_WORKER_CONNECTIONS` | `4096` | Connections per nginx worker. See sizing below. |
+| `OURDESK_NOTIFY_TIMEOUT` | `15` | Seconds (1 to 60) a scheduled notification, or a retry of one, waits for Apprise. Sends made while handling a request wait 3. |
 
 `RUST_LOG` takes the full filter syntax if you need it, e.g.
 `RUST_LOG=info,hbbs=debug,hbbr=debug`. A plain `RUST_LOG=debug` also logs the
@@ -145,7 +145,7 @@ page takes a PHP worker while it runs. The image starts up to 24 workers, or
 fewer when the container has a memory limit (about one per 80 MB of it, at
 least 5). A worker uses about 35 MB, most of it shared, so 24 need well under
 1 GB. If the log shows `server reached pm.max_children setting`, raise
-`CORTENDESK_FPM_MAX_CHILDREN`; with MySQL, keep it below the database's
+`OURDESK_FPM_MAX_CHILDREN`; with MySQL, keep it below the database's
 `max_connections`. SQLite commits one write at a time, so for several hundred
 devices or more use MySQL or MariaDB (see `docker-compose.yml`).
 
@@ -173,38 +173,38 @@ There is no installer — setup is a standard Laravel deployment:
 
 ```bash
 git clone https://github.com/marcpope/cortendesk.git
-cd cortendesk
+cd ourdesk
 composer install --no-dev --optimize-autoloader
 
 cp .env.example .env
 php artisan key:generate
 ```
 
-Edit `.env` — the CortenDesk-specific settings:
+Edit `.env` — the OurDesk-specific settings:
 
 ```ini
-APP_NAME=CortenDesk
+APP_NAME=OurDesk
 APP_URL=https://console.example.com
 
 DB_CONNECTION=mysql
-DB_DATABASE=cortendesk
-DB_USERNAME=cortendesk
+DB_DATABASE=ourdesk
+DB_USERNAME=ourdesk
 DB_PASSWORD=********
 
 # Your RustDesk server
-CORTENDESK_ID_SERVER=hbbs.example.com:21116
-CORTENDESK_RELAY_SERVER=hbbs.example.com:21117
-CORTENDESK_PUBLIC_KEY=<contents of your id_ed25519.pub>
-# Shared with hbbs (CortenDesk Server 1.1.0+) for device access control,
-# see the CortenDesk Server README. Any long random string.
-CORTENDESK_SERVER_SECRET=
+OURDESK_ID_SERVER=hbbs.example.com:21116
+OURDESK_RELAY_SERVER=hbbs.example.com:21117
+OURDESK_PUBLIC_KEY=<contents of your id_ed25519.pub>
+# Shared with hbbs (OurDesk Server 1.1.0+) for device access control,
+# see the OurDesk Server README. Any long random string.
+OURDESK_SERVER_SECRET=
 
 # Native web client (wss endpoints your proxy exposes, see below)
-CORTENDESK_NATIVE_WEBCLIENT=true
-CORTENDESK_WS_ID_URL=wss://console.example.com/ws/id
-CORTENDESK_WS_RELAY_URL=wss://console.example.com/ws/relay
+OURDESK_NATIVE_WEBCLIENT=true
+OURDESK_WS_ID_URL=wss://console.example.com/ws/id
+OURDESK_WS_RELAY_URL=wss://console.example.com/ws/relay
 # false: no update check against GitHub, no update badge
-CORTENDESK_UPDATE_CHECK=true
+OURDESK_UPDATE_CHECK=true
 ```
 
 Then migrate and cache:
@@ -216,7 +216,7 @@ php artisan config:cache route:cache view:cache
 
 Serve `public/` with nginx + php-fpm as usual for Laravel. Log in as **admin / changeme** and change the password immediately.
 
-Client Downloads accepts installers up to `CORTENDESK_DOWNLOADS_MAX_MB` (default
+Client Downloads accepts installers up to `OURDESK_DOWNLOADS_MAX_MB` (default
 512). nginx and PHP reject anything larger than their own limits before the
 console sees it, so raise them to at least that size plus a few MB:
 
@@ -234,12 +234,12 @@ post_max_size = 528M
 Add the Laravel scheduler to cron (log retention and other maintenance run through it; the Docker image does this automatically):
 
 ```
-* * * * * cd /path/to/cortendesk && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /path/to/ourdesk && php artisan schedule:run >> /dev/null 2>&1
 ```
 
 ### Behind a reverse proxy (TLS termination)
 
-CortenDesk honors `X-Forwarded-*` headers, so it works out of the box behind a
+OurDesk honors `X-Forwarded-*` headers, so it works out of the box behind a
 TLS-terminating proxy (Traefik, Caddy, nginx-proxy-manager, Cloudflare, …) that
 forwards to the container/app over plain HTTP. Make sure your proxy passes
 `X-Forwarded-Proto` (all of the above do by default) and set `APP_URL` to your
@@ -290,15 +290,15 @@ location = /ws/relay {
 }
 ```
 
-### Pointing RustDesk clients at CortenDesk
+### Pointing RustDesk clients at OurDesk
 
 In each RustDesk client (or via a mass-deployed config): **Settings → Network** — set ID Server, Relay Server, Key, and **API Server** = your console URL. Devices then appear in the console within a heartbeat (~15 s). The Settings screen shows copy-paste values for all four fields.
 
 ### Migrating from lejianwen/rustdesk-api
 
 ```bash
-php artisan cortendesk:import-lejianwen /path/to/rustdeskapi.db --dry-run   # preview
-php artisan cortendesk:import-lejianwen /path/to/rustdeskapi.db             # import
+php artisan ourdesk:import-lejianwen /path/to/rustdeskapi.db --dry-run   # preview
+php artisan ourdesk:import-lejianwen /path/to/rustdeskapi.db             # import
 ```
 
 Users (original bcrypt passwords), devices (deduplicated), address books, share rules, and audit history come across. Go-encrypted address-book entry passwords cannot be decrypted and must be re-saved by users.
@@ -315,8 +315,8 @@ npm run build        # or: npm run typecheck
 
 ## License
 
-CortenDesk is licensed under the **AGPL-3.0-only** (see `LICENSE`).
+OurDesk is licensed under the **AGPL-3.0-only** (see `LICENSE`).
 
 Third-party front-end files under `public/assets/` (Bootstrap, Remix Icon, ApexCharts, the Figtree font) keep their own permissive licenses; see `NOTICE`. The vendored RustDesk protocol definitions (`webclient/protos/`) are AGPL, consistent with this repository.
 
-CortenDesk is an independent project and is not affiliated with or endorsed by RustDesk / Purslane Ltd.
+OurDesk is an independent project and is not affiliated with or endorsed by RustDesk / Purslane Ltd.

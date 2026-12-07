@@ -35,7 +35,7 @@ return [
     'sign_in_page_preview' => '登录页面预览',
     'stored_file_is_missing_from' => '下载卷中缺少已存储的文件。请重新上传。',
     'that_file_was_rejected_before' => '该文件在上传完成前被拒绝——几乎都是因为它超过了 :mb MB 的限制。',
-    'then_upload_it_here_cortendesk' => '生成安装程序，然后在此上传。CortenDesk 会根据文件名识别平台，并在登录页面显示对应的图标。',
+    'then_upload_it_here_ourdesk' => '生成安装程序，然后在此上传。OurDesk 会根据文件名识别平台，并在登录页面显示对应的图标。',
     'up_to_mb_mb_platform' => '最大 :mb MB。下方的平台会根据文件名自动填写——如果判断有误，请修改。',
     'upload' => '上传',
     'upload_build' => '上传版本',

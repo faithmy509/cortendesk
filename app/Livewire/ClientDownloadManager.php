@@ -311,7 +311,7 @@ class ClientDownloadManager extends Component
      */
     public static function maxKilobytes(): int
     {
-        return max(1024, (int) config('cortendesk.downloads_max_kb', 512 * 1024));
+        return max(1024, (int) config('ourdesk.downloads_max_kb', 512 * 1024));
     }
 
     public function render()

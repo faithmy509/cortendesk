@@ -158,7 +158,7 @@ return [
     'release_id_not_found' => 'ID 服务器上没有 :id 的记录，它已经是空闲的。',
     'release_id_released' => 'ID :id 已释放，现在可以由电脑注册。',
     'release_id_released_online' => 'ID :id 已释放。使用它的电脑当时在线，若继续运行会重新取回。',
-    'release_id_unavailable' => '无法连接 ID 服务器。释放 ID 需要 CortenDesk 自带的服务器 1.4.0 或更高版本。',
+    'release_id_unavailable' => '无法连接 ID 服务器。释放 ID 需要 OurDesk 自带的服务器 1.4.0 或更高版本。',
     'remove_from_book' => '从 :book 中移除',
     'remove_from_this_address_book' => '从此地址簿中移除',
     'remove_this_device_from_book' => '从 :book 中移除此设备？',

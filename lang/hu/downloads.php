@@ -35,7 +35,7 @@ return [
     'sign_in_page_preview' => 'Bejelentkezési oldal előnézete',
     'stored_file_is_missing_from' => 'A tárolt fájl hiányzik a letöltési kötetből. Töltse fel újra.',
     'that_file_was_rejected_before' => 'A fájlt még a feltöltés vége előtt elutasítottuk — szinte mindig azért, mert nagyobb a(z) :mb MB-os korlátnál.',
-    'then_upload_it_here_cortendesk' => ' funkcióval, majd töltse fel ide. A CortenDesk a fájlnévből olvassa ki a platformot, és a megfelelő ikont mutatja a bejelentkezési oldalon.',
+    'then_upload_it_here_ourdesk' => ' funkcióval, majd töltse fel ide. A OurDesk a fájlnévből olvassa ki a platformot, és a megfelelő ikont mutatja a bejelentkezési oldalon.',
     'up_to_mb_mb_platform' => 'Legfeljebb :mb MB. Az alábbi platformot a fájlnév alapján töltjük ki — módosítsa, ha téves a találat.',
     'upload' => 'Feltöltés',
     'upload_build' => 'Build feltöltése',

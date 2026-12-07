@@ -35,7 +35,7 @@ return [
     'sign_in_page_preview' => 'Vista previa de la página de inicio de sesión',
     'stored_file_is_missing_from' => 'El archivo guardado no está en el volumen de descargas. Vuelve a subirlo.',
     'that_file_was_rejected_before' => 'Ese archivo se rechazó antes de terminar de subirse; casi siempre es porque supera el límite de :mb MB.',
-    'then_upload_it_here_cortendesk' => ' y luego súbelo aquí. CortenDesk deduce la plataforma del nombre del archivo y muestra el icono correspondiente en la página de inicio de sesión.',
+    'then_upload_it_here_ourdesk' => ' y luego súbelo aquí. OurDesk deduce la plataforma del nombre del archivo y muestra el icono correspondiente en la página de inicio de sesión.',
     'up_to_mb_mb_platform' => 'Hasta :mb MB. La plataforma de abajo se rellena a partir del nombre del archivo; cámbiala si no acierta.',
     'upload' => 'Subir',
     'upload_build' => 'Subir compilación',

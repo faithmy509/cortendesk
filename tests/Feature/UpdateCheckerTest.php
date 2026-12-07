@@ -5,38 +5,38 @@ use App\Support\UpdateChecker;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
-afterEach(fn () => Cache::forget('cortendesk.latest_version'));
+afterEach(fn () => Cache::forget('ourdesk.latest_version'));
 
 it('reports an upgrade when GitHub has a newer version', function () {
-    config(['cortendesk.api_version' => '0.8.0-beta.1']);
-    Cache::put('cortendesk.latest_version', '0.8.0-beta.2', now()->addHour());
+    config(['ourdesk.api_version' => '0.8.0-beta.1']);
+    Cache::put('ourdesk.latest_version', '0.8.0-beta.2', now()->addHour());
 
     expect(UpdateChecker::upgradeAvailable())->toBe('0.8.0-beta.2');
 });
 
 it('reports no upgrade when versions match', function () {
-    config(['cortendesk.api_version' => '0.8.0-beta.2']);
-    Cache::put('cortendesk.latest_version', '0.8.0-beta.2', now()->addHour());
+    config(['ourdesk.api_version' => '0.8.0-beta.2']);
+    Cache::put('ourdesk.latest_version', '0.8.0-beta.2', now()->addHour());
 
     expect(UpdateChecker::upgradeAvailable())->toBeNull();
 });
 
 it('reports no upgrade when running ahead of GitHub', function () {
-    config(['cortendesk.api_version' => '0.9.0']);
-    Cache::put('cortendesk.latest_version', '0.8.0-beta.2', now()->addHour());
+    config(['ourdesk.api_version' => '0.9.0']);
+    Cache::put('ourdesk.latest_version', '0.8.0-beta.2', now()->addHour());
 
     expect(UpdateChecker::upgradeAvailable())->toBeNull();
 });
 
 it('reports no upgrade when the check has no data', function () {
-    config(['cortendesk.api_version' => '0.8.0-beta.1']);
+    config(['ourdesk.api_version' => '0.8.0-beta.1']);
     // nothing cached, and testing env never hits the network
     expect(UpdateChecker::upgradeAvailable())->toBeNull();
 });
 
 it('shows the update badge once, in the sidebar, for admins only', function () {
-    config(['cortendesk.api_version' => '0.8.0-beta.1']);
-    Cache::put('cortendesk.latest_version', '0.8.0-beta.2', now()->addHour());
+    config(['ourdesk.api_version' => '0.8.0-beta.1']);
+    Cache::put('ourdesk.latest_version', '0.8.0-beta.2', now()->addHour());
 
     $html = $this->actingAs(User::factory()->admin()->create())
         ->get('/')->assertOk()->getContent();
@@ -47,15 +47,15 @@ it('shows the update badge once, in the sidebar, for admins only', function () {
         ->and($html)->not->toContain('Update available')
         ->and($html)->not->toContain('Up-to-Date');
 
-    Cache::put('cortendesk.latest_version', '0.8.0-beta.2', now()->addHour());
+    Cache::put('ourdesk.latest_version', '0.8.0-beta.2', now()->addHour());
     $this->actingAs(User::factory()->create())
         ->get('/')->assertDontSee('Update to v0.8.0-beta.2');
 });
 
 it('makes no request and reports nothing when the update check is off (#89)', function () {
-    config(['cortendesk.update_check' => false, 'cortendesk.api_version' => '0.8.0-beta.1']);
+    config(['ourdesk.update_check' => false, 'ourdesk.api_version' => '0.8.0-beta.1']);
     // A cached newer version must not surface either.
-    Cache::put('cortendesk.latest_version', '0.8.0-beta.2', now()->addHour());
+    Cache::put('ourdesk.latest_version', '0.8.0-beta.2', now()->addHour());
     Http::fake();
 
     expect(UpdateChecker::enabled())->toBeFalse()
@@ -66,8 +66,8 @@ it('makes no request and reports nothing when the update check is off (#89)', fu
 });
 
 it('hides the badge and the release status line when the update check is off (#89)', function () {
-    config(['cortendesk.update_check' => false, 'cortendesk.api_version' => '0.8.0-beta.1']);
-    Cache::put('cortendesk.latest_version', '0.8.0-beta.2', now()->addHour());
+    config(['ourdesk.update_check' => false, 'ourdesk.api_version' => '0.8.0-beta.1']);
+    Cache::put('ourdesk.latest_version', '0.8.0-beta.2', now()->addHour());
 
     $this->actingAs(User::factory()->admin()->create())
         ->get('/')->assertOk()
@@ -79,16 +79,16 @@ it('hides the badge and the release status line when the update check is off (#8
 });
 
 it('shows the release status line when the update check is on', function () {
-    config(['cortendesk.api_version' => '0.8.0-beta.2']);
-    Cache::put('cortendesk.latest_version', '0.8.0-beta.2', now()->addHour());
+    config(['ourdesk.api_version' => '0.8.0-beta.2']);
+    Cache::put('ourdesk.latest_version', '0.8.0-beta.2', now()->addHour());
 
     $this->actingAs(User::factory()->admin()->create())
         ->get('/')->assertOk()->assertSee('Up-to-Date');
 });
 
 it('shows the About dialog with version, release date and status', function () {
-    config(['cortendesk.api_version' => '0.8.0-beta.2', 'cortendesk.released_at' => '2026-11-05']);
-    Cache::put('cortendesk.latest_version', '0.8.0-beta.2', now()->addHour());
+    config(['ourdesk.api_version' => '0.8.0-beta.2', 'ourdesk.released_at' => '2026-11-05']);
+    Cache::put('ourdesk.latest_version', '0.8.0-beta.2', now()->addHour());
 
     $html = $this->actingAs(User::factory()->admin()->create())
         ->get('/')->assertOk()->getContent();
@@ -104,8 +104,8 @@ it('shows the About dialog with version, release date and status', function () {
 });
 
 it('says a new version is available in the About dialog', function () {
-    config(['cortendesk.api_version' => '0.8.0-beta.1']);
-    Cache::put('cortendesk.latest_version', '0.8.0-beta.2', now()->addHour());
+    config(['ourdesk.api_version' => '0.8.0-beta.1']);
+    Cache::put('ourdesk.latest_version', '0.8.0-beta.2', now()->addHour());
 
     $this->actingAs(User::factory()->admin()->create())
         ->get('/')->assertOk()

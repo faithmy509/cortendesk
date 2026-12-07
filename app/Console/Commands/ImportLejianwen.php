@@ -24,7 +24,7 @@ use Throwable;
 
 class ImportLejianwen extends Command
 {
-    protected $signature = 'cortendesk:import-lejianwen
+    protected $signature = 'ourdesk:import-lejianwen
         {path : path to rustdeskapi.db}
         {--dry-run : Run the whole import inside a transaction, then roll back}
         {--wipe : Truncate target tables first}';

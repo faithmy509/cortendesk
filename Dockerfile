@@ -1,8 +1,8 @@
-# CortenDesk — self-hosted RustDesk console, ID server and relay in one image.
+# OurDesk — self-hosted RustDesk console, ID server and relay in one image.
 #
-#   docker build -t cortendesk .
+#   docker build -t ourdesk .
 #   docker run -p 8080:8080 -p 21115-21119:21115-21119 -p 21116:21116/udp \
-#     -v cortendesk-data:/data cortendesk
+#     -v cortendesk-data:/data ourdesk
 #
 # Zero-config run uses SQLite in the /data volume, generates the server key on
 # first boot and creates admin/changeme. See docker-compose.yml for a MySQL
@@ -63,11 +63,11 @@ RUN v="$(nginx -v 2>&1 | sed 's|.*nginx/||')" \
 
 WORKDIR /app
 COPY --from=deps /app /app
-COPY --from=server /usr/bin/hbbs /usr/bin/hbbr /usr/bin/cortendesk-utils /usr/bin/
-COPY docker/php.ini /usr/local/etc/php/conf.d/cortendesk.ini
+COPY --from=server /usr/bin/hbbs /usr/bin/hbbr /usr/bin/ourdesk-utils /usr/bin/
+COPY docker/php.ini /usr/local/etc/php/conf.d/ourdesk.ini
 COPY docker/nginx.conf.template /etc/nginx/nginx.conf.template
 COPY docker/supervisord.conf /etc/supervisord.conf
-COPY docker/rustdesk-server.conf /etc/cortendesk/rustdesk-server.conf
+COPY docker/rustdesk-server.conf /etc/ourdesk/rustdesk-server.conf
 COPY docker/entrypoint.sh /entrypoint.sh
 
 RUN chmod +x /entrypoint.sh /usr/bin/hbbs /usr/bin/hbbr \
@@ -84,16 +84,16 @@ ENV APP_ENV=production \
     SESSION_DRIVER=file \
     CACHE_STORE=file \
     QUEUE_CONNECTION=sync \
-    CORTENDESK_NATIVE_WEBCLIENT=true \
-    CORTENDESK_EMBEDDED_SERVER=true \
-    CORTENDESK_DOCKER=1
+    OURDESK_NATIVE_WEBCLIENT=true \
+    OURDESK_EMBEDDED_SERVER=true \
+    OURDESK_DOCKER=1
 
 # Carried through so the console can report which server it is running, and so
 # `docker inspect` answers the question without a shell.
 ARG SERVER_VERSION=1.5.1
-ENV CORTENDESK_SERVER_VERSION=${SERVER_VERSION}
+ENV OURDESK_SERVER_VERSION=${SERVER_VERSION}
 
-# 8080 console/API (CORTENDESK_HTTP_PORT moves it; EXPOSE is only a hint).
+# 8080 console/API (OURDESK_HTTP_PORT moves it; EXPOSE is only a hint).
 # 21115 NAT test, 21116 tcp+udp signalling, 21118 ws (hbbs);
 # 21117 relay, 21119 ws (hbbr). The ws pair only needs to be reachable from
 # this container — nginx bridges /ws/id and /ws/relay to them over loopback.
@@ -109,6 +109,6 @@ VOLUME /data
 # a proxy. BusyBox wget sends it to http_proxy even when no_proxy lists
 # 127.0.0.1 (issue #186).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s \
-    CMD curl -fsS --noproxy '*' -o /dev/null "http://127.0.0.1:${CORTENDESK_HTTP_PORT:-8080}/health/live" || exit 1
+    CMD curl -fsS --noproxy '*' -o /dev/null "http://127.0.0.1:${OURDESK_HTTP_PORT:-8080}/health/live" || exit 1
 
 ENTRYPOINT ["/entrypoint.sh"]
