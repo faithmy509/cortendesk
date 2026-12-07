@@ -8,7 +8,6 @@ return [
     'about_release_notes_for' => 'Примечания к выпуску v:version',
     'about_released' => 'Выпущена :date',
     'about_version' => 'Версия :version',
-    'auth_footer' => '©:year OurDesk. Консоль с открытым исходным кодом, совместимая с RustDesk Pro',
     'close_menu' => 'Закрыть меню',
     'ourdesk_compares_running_version_agai' => 'OurDesk сравнивает работающую версию с последним опубликованным релизом.',
     'diagnostics' => 'Диагностика',

@@ -8,7 +8,6 @@ return [
     'about_release_notes_for' => 'Release notes for v:version',
     'about_released' => 'Released :date',
     'about_version' => 'Version :version',
-    'auth_footer' => '©:year OurDesk. An OSS RustDesk Pro Compatible Console',
     'close_menu' => 'Close menu',
     'ourdesk_compares_running_version_agai' => 'OurDesk compares the running version against the latest published release.',
     'diagnostics' => 'Diagnostics',

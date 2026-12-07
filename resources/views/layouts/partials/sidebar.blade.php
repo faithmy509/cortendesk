@@ -192,8 +192,6 @@
                 $rdChecked = \App\Support\UpdateChecker::latestVersion() !== null;
             @endphp
             <div class="rd-sidebar-version">
-                <button type="button" class="rd-sidebar-version-num" data-bs-toggle="modal" data-bs-target="#rd-about"
-                        title="{{ __('nav.about_ourdesk') }}">v{{ config('ourdesk.api_version') }}</button>
                 {{-- With the update check off there is nothing to report. With an
                      upgrade out, the badge says it. --}}
                 @if (\App\Support\UpdateChecker::enabled() && ! $rdUpgrade)

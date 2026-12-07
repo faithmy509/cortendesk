@@ -8,7 +8,6 @@ return [
     'about_release_notes_for' => 'Poznámky k vydaniu v:version',
     'about_released' => 'Vydané :date',
     'about_version' => 'Verzia :version',
-    'auth_footer' => '©:year OurDesk. Konzola s otvoreným zdrojovým kódom kompatibilná s RustDesk Pro',
     'close_menu' => 'Zavrieť ponuku',
     'ourdesk_compares_running_version_agai' => 'OurDesk porovnáva bežiacu verziu s poslednou publikovanou verziou.',
     'diagnostics' => 'Diagnostika',
