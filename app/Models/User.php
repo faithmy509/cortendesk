@@ -17,7 +17,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-#[Fillable(['username', 'name', 'email', 'password', 'avatar', 'is_admin', 'role_id', 'is_active', 'device_limit', 'valid_from', 'valid_until', 'note', 'devices_columns', 'devices_sort', 'devices_sort_direction', 'theme', 'locale', 'setup_wizard_dismissed_at', 'setup_wizard_completed_at'])]
+#[Fillable(['username', 'name', 'email', 'password', 'avatar', 'is_admin', 'role_id', 'is_active', 'device_limit', 'max_sessions', 'valid_from', 'valid_until', 'note', 'devices_columns', 'devices_sort', 'devices_sort_direction', 'theme', 'locale', 'setup_wizard_dismissed_at', 'setup_wizard_completed_at'])]
 #[Hidden(['password', 'remember_token', 'totp_secret'])]
 class User extends Authenticatable
 {
@@ -68,6 +68,7 @@ class User extends Authenticatable
             'is_admin' => 'boolean',
             'is_active' => 'boolean',
             'device_limit' => 'integer',
+            'max_sessions' => 'integer',
             'valid_from' => 'datetime',
             'valid_until' => 'datetime',
             // App-key AES encryption at rest for the TOTP secret (PLAN B6).
@@ -229,6 +230,18 @@ class User extends Authenticatable
     public function isSsoPending(): bool
     {
         return $this->oidc_status === 'pending';
+    }
+
+    /**
+     * Effective number of simultaneous remote-control sessions for this
+     * account. Null stores "use the installation default"; 0 means uncapped.
+     * The console shows this value, and ConcurrentSessionLimit enforces it.
+     */
+    public function sessionLimit(): int
+    {
+        $configured = $this->max_sessions ?? config('ourdesk.max_active_sessions', 5);
+
+        return max(0, (int) $configured);
     }
 
     /**

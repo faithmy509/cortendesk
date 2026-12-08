@@ -335,6 +335,14 @@
                                                 @error('device_limit') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                                 <small class="text-muted d-block">{{ __('users.device_limit_hint') }}</small>
                                             </div>
+                                            <div class="col-12">
+                                                <label class="form-label" for="ul-max-sessions">{{ __('users.max_active_sessions') }}</label>
+                                                <input type="number" min="0" max="1000" id="ul-max-sessions"
+                                                       class="form-control @error('max_sessions') is-invalid @enderror"
+                                                       wire:model="max_sessions" placeholder="{{ $defaultMaxSessions }}">
+                                                @error('max_sessions') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                                <small class="text-muted d-block">{{ __('users.max_active_sessions_hint', ['default' => $defaultMaxSessions]) }}</small>
+                                            </div>
                                             <div class="col-md-6">
                                                 <label class="form-label" for="ul-valid-from">{{ __('users.valid_from') }}</label>
                                                 <input type="datetime-local" id="ul-valid-from"

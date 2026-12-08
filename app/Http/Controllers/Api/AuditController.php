@@ -9,6 +9,7 @@ use App\Models\AuditFileTransfer;
 use App\Models\ClientToken;
 use App\Models\Device;
 use App\Services\AppriseNotifications;
+use App\Services\ConcurrentSessionLimit;
 use App\Services\ConnectionPath;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -116,6 +117,11 @@ class AuditController extends Controller
                 ]);
             }
             ConnectionPath::refresh($open);
+
+            // One live control session per account. This runs inside once()'s
+            // nonce dedup: a retried "authorized" post cannot kick the session
+            // that replaced it. The scheduled sweep catches anything missed.
+            ConcurrentSessionLimit::enforceAfterAuthorized($open);
         });
     }
 

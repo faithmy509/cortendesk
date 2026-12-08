@@ -75,6 +75,9 @@
                         <div class="rd-def"><dt>{{ __('users.device_limit') }}</dt>
                             <dd>{{ \App\Services\UserEntitlement::deviceLimit($user) }}</dd>
                         </div>
+                        <div class="rd-def"><dt>{{ __('users.max_active_sessions') }}</dt>
+                            <dd>{{ $user->sessionLimit() === 0 ? __('users.unlimited') : $user->sessionLimit() }}</dd>
+                        </div>
                         <div class="rd-def"><dt>{{ __('users.valid_from') }}</dt>
                             <dd><span title="{{ $user->valid_from }}">{{ \App\Support\ValidityWindow::display($user->valid_from) ?? '—' }}</span></dd>
                         </div>

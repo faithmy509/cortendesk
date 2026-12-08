@@ -59,6 +59,13 @@ class UserList extends Component
     /** Service entitlement: max devices this user may own, and validity window. */
     public int $device_limit = 150;
 
+    /**
+     * Max simultaneous remote-control sessions; null / '' = installation
+     * default. Deliberately untyped: Livewire would cast an empty input to 0
+     * on an int property, which would silently mean "no limit" instead.
+     */
+    public $max_sessions = null;
+
     public ?string $valid_from = null;
 
     public ?string $valid_until = null;
@@ -135,6 +142,14 @@ class UserList extends Component
         $this->resetPage();
     }
 
+    /** An empty number input means "use the installation default", not zero. */
+    public function updatingMaxSessions(mixed &$value): void
+    {
+        if ($value === '' || $value === null) {
+            $value = null;
+        }
+    }
+
     public function resetFilters(): void
     {
         $this->reset('search', 'role', 'status');
@@ -166,6 +181,7 @@ class UserList extends Component
         $this->role_id = $user->role_id;
         $this->is_active = $user->is_active;
         $this->device_limit = UserEntitlement::deviceLimit($user);
+        $this->max_sessions = $user->max_sessions;
         $this->valid_from = ValidityWindow::forInput($user->valid_from);
         $this->valid_until = ValidityWindow::forInput($user->valid_until);
         $this->device_group_ids = $user->deviceGroups()->pluck('device_groups.id')->all();
@@ -186,6 +202,7 @@ class UserList extends Component
             'role_id' => ['nullable', 'integer', Rule::exists('roles', 'id')],
             'is_active' => ['boolean'],
             'device_limit' => ['required', 'integer', 'min:0', 'max:100000'],
+            'max_sessions' => ['nullable', 'integer', 'min:0', 'max:1000'],
             'valid_from' => ['nullable', 'date'],
             'valid_until' => ['nullable', 'date', 'after_or_equal:valid_from'],
             'password' => [$this->editing ? 'nullable' : 'required', 'string', 'min:8'],
@@ -211,7 +228,7 @@ class UserList extends Component
 
             // Entitlement is an operator-level setting: a delegated
             // user-manager cannot raise quotas or move validity windows.
-            unset($validated['device_limit'], $validated['valid_from'], $validated['valid_until']);
+            unset($validated['device_limit'], $validated['max_sessions'], $validated['valid_from'], $validated['valid_until']);
 
             $existingDeviceGroupIds = [];
             $existingUserGroupIds = [];
@@ -254,6 +271,10 @@ class UserList extends Component
         $validated['email'] = ($validated['email'] ?? '') !== '' ? $validated['email'] : null;
         if (array_key_exists('device_limit', $validated)) {
             $validated['device_limit'] = (int) $validated['device_limit'];
+        }
+        if (array_key_exists('max_sessions', $validated)) {
+            $validated['max_sessions'] = $validated['max_sessions'] === null
+                ? null : (int) $validated['max_sessions'];
         }
         if (array_key_exists('valid_from', $validated)) {
             $validated['valid_from'] = ValidityWindow::toUtc($validated['valid_from'] ?? null);
@@ -502,7 +523,7 @@ class UserList extends Component
 
     private function resetForm(): void
     {
-        $this->reset('editing', 'username', 'name', 'email', 'user_group_ids', 'is_admin', 'role_id', 'is_active', 'device_limit', 'valid_from', 'valid_until', 'password', 'device_group_ids');
+        $this->reset('editing', 'username', 'name', 'email', 'user_group_ids', 'is_admin', 'role_id', 'is_active', 'device_limit', 'max_sessions', 'valid_from', 'valid_until', 'password', 'device_group_ids');
         $this->resetValidation();
     }
 
@@ -552,6 +573,7 @@ class UserList extends Component
             'userGroups' => $this->grantableUserGroups(),
             'deviceGroups' => $this->grantableDeviceGroups(),
             'assignDevices' => $assignDevices,
+            'defaultMaxSessions' => (int) config('ourdesk.max_active_sessions', 5),
         ]);
     }
 }

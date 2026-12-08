@@ -107,6 +107,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Default concurrent sessions per account
+    |--------------------------------------------------------------------------
+    | Installation-wide default for accounts whose own limit is not set.
+    | Administrators can override it per account in Users -> Edit; 0 on an
+    | account means no cap for that account. Setting this to 0 turns the
+    | limit off for every account that has no personal override. The cap is
+    | enforced by asking the oldest live session to close on its next device
+    | heartbeat (about 15 seconds). Administrators are exempt.
+    */
+    'max_active_sessions' => max(0, (int) env('OURDESK_MAX_ACTIVE_SESSIONS', 5)),
+
+    /*
+    |--------------------------------------------------------------------------
     | Log retention
     |--------------------------------------------------------------------------
     | Days to keep audit/log rows (connections, file transfers, logins,

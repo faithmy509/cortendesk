@@ -36,6 +36,10 @@ Schedule::command('ourdesk:close-stale-sessions')->everyFiveMinutes()->withoutOv
 // minute because the window boundary is a hard cutoff agreed with the customer.
 Schedule::command('ourdesk:enforce-user-validity')->everyMinute()->withoutOverlapping(30, $releaseOnSignals);
 
+// One live control session per account. Real-time enforcement happens in the
+// audit endpoint; this sweep covers old sessions and posts that went missing.
+Schedule::command('ourdesk:enforce-concurrent-sessions')->everyMinute()->withoutOverlapping(30, $releaseOnSignals);
+
 // Presence transitions for configurable Apprise notifications.
 Schedule::command('ourdesk:check-device-notifications')->everyMinute()->withoutOverlapping(10, $releaseOnSignals);
 
