@@ -101,11 +101,30 @@ docker build -t "$IMAGE" "$BUILD_DIR"
 # --- 5. 切换 compose -----------------------------------------------------------
 echo "[5/7] 切换到 OurDesk 品牌镜像 ..."
 # HTTPS 脚本会把 8080 收紧为 127.0.0.1:8080:8080（公网只留 443）。升级时必须
-# 沿用这个绑定，否则后台又被暴露到公网。
+# 沿用这个绑定，否则后台又被暴露到公网。不能只看当前 compose：旧版本可能已经
+# 把它改回 0.0.0.0，此时若宿主机存在 HTTPS 反代配置，仍要主动收紧回来。
+ourdesk_reverse_proxy_present() {
+  local f
+  for f in /etc/nginx/conf.d/ourdesk-https.conf \
+           /etc/nginx/sites-enabled/ourdesk-https.conf \
+           /www/server/panel/vhost/nginx/ourdesk-https.conf; do
+    if [ -r "$f" ] || sudo -n test -f "$f" 2>/dev/null; then
+      return 0
+    fi
+  done
+  return 1
+}
+
 HTTP_BIND="8080:8080"
-if grep -Eq '127\.0\.0\.1:8080:8080' "$TRIAL/docker-compose.yml" 2>/dev/null; then
+if [ -n "${OURDESK_HTTP_BIND:-}" ]; then
+  HTTP_BIND="$OURDESK_HTTP_BIND"
+  echo "       按 OURDESK_HTTP_BIND 覆盖：$HTTP_BIND"
+elif grep -Eq '127\.0\.0\.1:8080:8080' "$TRIAL/docker-compose.yml" 2>/dev/null; then
   HTTP_BIND="127.0.0.1:8080:8080"
   echo "       保留 8080 的本机绑定（HTTPS 反代仍走 127.0.0.1）"
+elif ourdesk_reverse_proxy_present; then
+  HTTP_BIND="127.0.0.1:8080:8080"
+  echo "       检测到 HTTPS 反代配置，收紧 8080 为本机绑定"
 fi
 
 # 数据库模式由 .env 决定：sqlite（默认，单容器）或 mysql（追加 mysql:8.4 服务）。

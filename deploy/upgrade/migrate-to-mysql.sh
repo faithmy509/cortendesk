@@ -56,8 +56,26 @@ cp docker-compose.yml "$BACKUP_DIR/docker-compose.yml.bak"
 echo "[info] 备份目录：$BACKUP_DIR"
 
 # HTTPS 配好后 8080 只绑本机，升级/迁移都不能把它重新暴露到公网。
+# 不能只看当前 compose：旧脚本可能已把它改回 0.0.0.0，此时若宿主机有 HTTPS
+# 反代配置，仍要主动收紧回来。可用 OURDESK_HTTP_BIND 显式覆盖。
+ourdesk_reverse_proxy_present() {
+  local f
+  for f in /etc/nginx/conf.d/ourdesk-https.conf \
+           /etc/nginx/sites-enabled/ourdesk-https.conf \
+           /www/server/panel/vhost/nginx/ourdesk-https.conf; do
+    if [ -r "$f" ] || sudo -n test -f "$f" 2>/dev/null; then
+      return 0
+    fi
+  done
+  return 1
+}
+
 HTTP_BIND="8080:8080"
-if grep -Eq '127\.0\.0\.1:8080:8080' docker-compose.yml; then
+if [ -n "${OURDESK_HTTP_BIND:-}" ]; then
+  HTTP_BIND="$OURDESK_HTTP_BIND"
+elif grep -Eq '127\.0\.0\.1:8080:8080' docker-compose.yml; then
+  HTTP_BIND="127.0.0.1:8080:8080"
+elif ourdesk_reverse_proxy_present; then
   HTTP_BIND="127.0.0.1:8080:8080"
 fi
 
