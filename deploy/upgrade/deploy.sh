@@ -100,25 +100,76 @@ docker build -t "$IMAGE" "$BUILD_DIR"
 
 # --- 5. 切换 compose -----------------------------------------------------------
 echo "[5/7] 切换到 OurDesk 品牌镜像 ..."
+# HTTPS 脚本会把 8080 收紧为 127.0.0.1:8080:8080（公网只留 443）。升级时必须
+# 沿用这个绑定，否则后台又被暴露到公网。
+HTTP_BIND="8080:8080"
+if grep -Eq '127\.0\.0\.1:8080:8080' "$TRIAL/docker-compose.yml" 2>/dev/null; then
+  HTTP_BIND="127.0.0.1:8080:8080"
+  echo "       保留 8080 的本机绑定（HTTPS 反代仍走 127.0.0.1）"
+fi
+
+# 数据库模式由 .env 决定：sqlite（默认，单容器）或 mysql（追加 mysql:8.4 服务）。
+# 这样以后再跑 deploy.sh 不会把已经迁好的 MySQL 配置覆盖掉。
+DB_MODE="$(grep -E '^DB_CONNECTION=' "$TRIAL/.env" 2>/dev/null | tail -1 | cut -d= -f2 | tr -d '\r[:space:]')"
+DB_MODE="${DB_MODE:-sqlite}"
+echo "       数据库模式：$DB_MODE"
+
+DB_ENV=""
+DB_DEPENDS=""
+DB_SERVICE=""
+DB_VOLUME=""
+if [ "$DB_MODE" = "mysql" ]; then
+  DB_ENV='      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: ${DB_DATABASE:-cortendesk}
+      DB_USERNAME: ${DB_USERNAME:-cortendesk}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}'
+  DB_DEPENDS='    depends_on:
+      db:
+        condition: service_healthy'
+  DB_SERVICE='
+  db:
+    image: mysql:8.4
+    # 单机不需要 30 天 binlog，默认会占满小磁盘并卡住所有写入。
+    command: --binlog-expire-logs-seconds=259200
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-cortendesk}
+      MYSQL_USER: ${DB_USERNAME:-cortendesk}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - cortendesk-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u${DB_USERNAME:-cortendesk}", "-p${DB_PASSWORD:?set DB_PASSWORD in .env}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped'
+  DB_VOLUME='
+  cortendesk-db:'
+fi
+
 NEW_COMPOSE="$(mktemp "$TRIAL/.docker-compose.ourdesk.XXXXXX")"
 cleanup() { rm -f "$NEW_COMPOSE"; }
 trap cleanup EXIT
-cat > "$NEW_COMPOSE" <<'YAML'
+cat > "$NEW_COMPOSE" <<YAML
 services:
   ourdesk:
     image: ourdesk:brand
     container_name: ourdesk
     ports:
-      - "8080:8080"
+      - "$HTTP_BIND"
       - "21115:21115"
       - "21116:21116"
       - "21116:21116/udp"
       - "21117:21117"
     environment:
-      APP_URL: ${APP_URL:?set APP_URL in .env}
-      OURDESK_ADMIN_USER: ${OURDESK_ADMIN_USER:-admin}
-      OURDESK_ADMIN_PASSWORD: ${OURDESK_ADMIN_PASSWORD:?set a strong password in .env}
+      APP_URL: \${APP_URL:?set APP_URL in .env}
+      OURDESK_ADMIN_USER: \${OURDESK_ADMIN_USER:-admin}
+      OURDESK_ADMIN_PASSWORD: \${OURDESK_ADMIN_PASSWORD:?set a strong password in .env}
       OURDESK_UPDATE_CHECK: "false"
+$DB_ENV
     volumes:
       - cortendesk-data:/data
     ulimits:
@@ -126,9 +177,10 @@ services:
         soft: 65536
         hard: 65536
     restart: unless-stopped
-
+$DB_DEPENDS
+$DB_SERVICE
 volumes:
-  cortendesk-data:
+  cortendesk-data:$DB_VOLUME
 YAML
 cp "$TRIAL/docker-compose.yml" "$TRIAL/docker-compose.yml.bak-$STAMP"
 mv "$NEW_COMPOSE" "$TRIAL/docker-compose.yml"

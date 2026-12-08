@@ -157,6 +157,41 @@ systemctl list-timers | grep certbot       # 看 timer 下次触发时间
 
 品牌版回滚仍用下面这节。
 
+## SQLite → MySQL 迁移
+
+零配置部署用的是 SQLite（`/data/cortendesk.sqlite`）。用户和并发上来后，登录会话、连接审计、设备心跳都写同一个文件，容易成为瓶颈。官方镜像已内置 `pdo_mysql`，不用改代码或重建应用层，只需把数据库换成 MySQL 容器。
+
+**什么时候做**：出现后台卡顿、写库等待，或用户数上百时。在此之前 SQLite 完全够用。
+
+把以下四个文件传到服务器（例如 `~/cortendesk-trial/`）：
+
+```bash
+scp deploy/upgrade/migrate-to-mysql.sh \
+    deploy/upgrade/sqlite-to-mysql-dump.py \
+    deploy/upgrade/deploy.sh \
+    deploy/upgrade/ourdesk-upgrade.tar.gz \
+    <user>@<server>:~/cortendesk-trial/
+cd ~/cortendesk-trial && bash migrate-to-mysql.sh
+```
+
+脚本会：备份 `.env` / compose / SQLite → 停服 → 用 Python 导出数据与表结构无关（由 Laravel 在 MySQL 里重新建表）→ 改 `.env` 的 `DB_*` → 生成带 `mysql:8.4` 服务的 compose → 建表、导入、重启并验证。停机约 5 分钟，所有登录会话失效。
+
+注意：
+
+- 服务器需要 `python3`；国内服务器首次拉 `mysql:8.4` 可能较慢，可先手动 `docker pull mysql:8.4`。
+- 迁移后 `deploy.sh` 会读取 `.env` 的 `DB_CONNECTION`，以后升级自动保留 MySQL 服务和 `cortendesk-db` 卷，不会覆盖回单容器版本。
+- 它还会保留 HTTPS 脚本设的 `127.0.0.1:8080:8080` 绑定，升级不会把后台重新暴露到公网。
+- MySQL 数据卷是 `cortendesk-db`，和原来的 `cortendesk-data` 分开；备份要同时带上两个卷。
+
+回滚（回到迁移前的 SQLite 数据，MySQL 之后的改动不会带回去）：
+
+```bash
+cd ~/cortendesk-trial
+cp backups/sqlite-to-mysql-<时间戳>/.env.bak .env
+cp backups/sqlite-to-mysql-<时间戳>/docker-compose.yml.bak docker-compose.yml
+docker-compose down && docker-compose up -d
+```
+
 ## 回滚
 
 ```bash
