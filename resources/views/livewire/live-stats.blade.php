@@ -1,3 +1,28 @@
+{{-- Signed-in account's own service window, right under the page heading --}}
+<div class="alert {{ $validityState === 'expired' ? 'alert-danger' : ($validityState === 'upcoming' ? 'alert-warning' : ($validityState === 'unlimited' ? 'alert-info' : 'alert-success')) }} d-flex flex-wrap align-items-center gap-2 mb-3">
+    <i class="ri-calendar-check-line fs-20"></i>
+    <div class="flex-grow-1">
+        <strong>{{ __('overview.validity') }}</strong>
+        @if ($validityState === 'unlimited')
+            <span class="ms-1">{{ __('overview.validity_unlimited') }}</span>
+        @else
+            <span class="ms-1">
+                {{ __('overview.validity_window', ['from' => $validityFrom ?? '—', 'until' => $validityUntil ?? '—']) }}
+            </span>
+            @if ($validityState === 'active' && $validityDaysLeft !== null)
+                <span class="badge bg-success-subtle text-success ms-1">{{ __('overview.validity_days_left', ['days' => $validityDaysLeft]) }}</span>
+            @elseif ($validityState === 'upcoming')
+                <span class="badge bg-warning-subtle text-warning ms-1">{{ __('overview.validity_upcoming') }}</span>
+            @elseif ($validityState === 'expired')
+                <span class="badge bg-danger-subtle text-danger ms-1">{{ __('overview.validity_expired') }}</span>
+            @endif
+        @endif
+        @if ($validityExempt)
+            <small class="text-muted d-block">{{ __('overview.validity_admin_exempt') }}</small>
+        @endif
+    </div>
+</div>
+
 <div class="rd-stat-grid" wire:poll.15s>
 
     {{-- Devices ------------------------------------------------------------ --}}

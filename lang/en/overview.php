@@ -63,4 +63,13 @@ return [
     'view_connection_log_2' => 'View the connection log',
     'view_log' => 'View log',
     'view_online_devices' => 'View online devices',
+
+    // Current account's own service window (shown under the page heading)
+    'validity' => 'Your access is valid',
+    'validity_unlimited' => 'No expiry — valid indefinitely',
+    'validity_window' => 'Valid from :from to :until (Beijing time)',
+    'validity_days_left' => ':days days left',
+    'validity_upcoming' => 'Not active yet',
+    'validity_expired' => 'Expired',
+    'validity_admin_exempt' => 'Administrator accounts are exempt from the validity window',
 ];

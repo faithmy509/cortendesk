@@ -50,6 +50,7 @@
                         <th>{{ __('common.status') }}</th>
                         <th>{{ __('common.devices') }}</th>
                         <th>{{ __('common.created') }}</th>
+                        <th>{{ __('users.valid_until') }}</th>
                         <th class="text-end">{{ __('common.action') }}</th>
                     </tr>
                     </thead>
@@ -102,6 +103,16 @@
                             <td>
                                 <span class="text-nowrap" title="{{ $user->created_at }}">{{ $user->created_at?->format('Y-m-d') }}</span>
                             </td>
+                            <td>
+                                @if ($user->valid_until)
+                                    <span class="text-nowrap {{ $user->valid_until->isPast() ? 'text-danger' : '' }}"
+                                          title="{{ \App\Support\ValidityWindow::display($user->valid_until) }}">
+                                        {{ \App\Support\ValidityWindow::display($user->valid_until) }}
+                                    </span>
+                                @else
+                                    <span class="text-muted">—</span>
+                                @endif
+                            </td>
                             <td class="text-end rd-rowact">
                                 <a href="{{ route('users.show', $user->id) }}" class="rd-act me-2" title="{{ __('common.view_details') }}"><i class="ri-eye-line"></i></a>
                                 @if ($canTouch)
@@ -138,7 +149,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="rd-empty-cell">
+                            <td colspan="9" class="rd-empty-cell">
                                 <div class="rd-empty">
                                     <div class="rd-empty-icon"><i class="ri-user-line"></i></div>
                                     <p class="rd-empty-title">{{ __('users.no_users_match_your_filters') }}</p>
@@ -191,6 +202,11 @@
                                 {{ $user->groups->isNotEmpty() ? $user->groups->pluck('name')->join(', ') : __('devices.no_group') }} ·
                                 {{ trans_choice('common.count_devices', $user->devices_count) }} ·
                                 <span class="text-nowrap">{{ $user->created_at?->format('Y-m-d') }}</span>
+                            </span>
+                            <span class="rd-mini-sub mt-1 {{ $user->valid_until && $user->valid_until->isPast() ? 'text-danger' : '' }}">
+                                <i class="ri-calendar-line"></i>
+                                {{ __('users.valid_until') }}:
+                                {{ $user->valid_until ? \App\Support\ValidityWindow::display($user->valid_until) : __('users.unlimited') }}
                             </span>
                             <div class="rd-mini-acts justify-content-end mt-2">
                                 <a href="{{ route('users.show', $user->id) }}" class="rd-iconbtn" title="{{ __('common.view_details') }}"><i class="ri-eye-line"></i></a>

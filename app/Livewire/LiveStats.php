@@ -7,6 +7,7 @@ use App\Models\AuditConnection;
 use App\Models\Device;
 use App\Models\LoginLog;
 use App\Models\User;
+use App\Support\ValidityWindow;
 use Livewire\Component;
 
 class LiveStats extends Component
@@ -16,6 +17,28 @@ class LiveStats extends Component
         $user = auth()->user();
         $admin = $user->seesAllDevices();
         $canAudit = $user->consoleAllows('audit', 'r');
+
+        // The signed-in account's own service window. Mirrors
+        // UserEntitlement::canConnect() so the badge never disagrees with the
+        // server-side rule; admins stay exempt but still see their dates.
+        $validityFrom = ValidityWindow::display($user->valid_from);
+        $validityUntil = ValidityWindow::display($user->valid_until);
+        $now = now();
+        if (! $user->valid_from && ! $user->valid_until) {
+            $validityState = 'unlimited';
+            $validityDaysLeft = null;
+        } elseif ($user->valid_from?->gt($now)) {
+            $validityState = 'upcoming';
+            $validityDaysLeft = null;
+        } elseif ($user->valid_until?->lte($now)) {
+            $validityState = 'expired';
+            $validityDaysLeft = null;
+        } else {
+            $validityState = 'active';
+            $validityDaysLeft = $user->valid_until
+                ? (int) $now->diffInDays($user->valid_until)
+                : null;
+        }
 
         $visibleIds = ! $canAudit || $admin
             ? null
@@ -59,6 +82,11 @@ class LiveStats extends Component
         return view('livewire.live-stats', [
             'admin' => $admin,
             'canAudit' => $canAudit,
+            'validityFrom' => $validityFrom,
+            'validityUntil' => $validityUntil,
+            'validityState' => $validityState,
+            'validityDaysLeft' => $validityDaysLeft,
+            'validityExempt' => (bool) $user->is_admin,
             'devices' => $devices,
             'online' => $online,
             'onlinePct' => $devices > 0 ? (int) round($online / $devices * 100) : null,

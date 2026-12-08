@@ -63,4 +63,13 @@ return [
     'view_connection_log_2' => '查看连接日志',
     'view_log' => '查看日志',
     'view_online_devices' => '查看在线设备',
+
+    // Current account's own service window (shown under the page heading)
+    'validity' => '账号有效期',
+    'validity_unlimited' => '长期有效，无到期限制',
+    'validity_window' => '有效期：:from 至 :until（北京时间）',
+    'validity_days_left' => '剩余 :days 天',
+    'validity_upcoming' => '尚未生效',
+    'validity_expired' => '已过期',
+    'validity_admin_exempt' => '管理员账号不受有效期限制',
 ];
