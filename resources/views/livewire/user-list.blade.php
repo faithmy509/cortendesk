@@ -35,6 +35,9 @@
                             <button type="button" class="btn btn-outline-primary" wire:click="openQuick" title="{{ __('users.quick_create_hint') }}">
                                 <i class="ri-magic-line"></i>{{ __('users.quick_create') }}
                             </button>
+                            <button type="button" class="btn btn-outline-secondary" wire:click="openTemplate" title="{{ __('users.quick_template_hint') }}">
+                                <i class="ri-file-list-3-line"></i>{{ __('users.quick_template') }}
+                            </button>
                         @endif
                         <button type="button" class="btn btn-primary" wire:click="create">
                             <i class="ri-add-line"></i>{{ __('users.add_user') }}
@@ -358,6 +361,65 @@
         <div class="modal-backdrop fade show"></div>
     @endif
 
+    {{-- Delivery-message template editor (super admin only) --}}
+    @if ($showTemplateModal)
+        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" wire:key="template-modal">
+            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="ri-file-list-3-line me-1"></i>{{ __('users.quick_template') }}</h5>
+                        <button type="button" class="btn-close" wire:click="closeTemplate" aria-label="{{ __('common.close') }}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info small">
+                            <i class="ri-information-line me-1"></i>{{ __('users.quick_template_intro') }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="ul-template-editor">{{ __('users.quick_template_editor') }}</label>
+                            <textarea id="ul-template-editor" class="form-control rd-mono @error('quickTemplate') is-invalid @enderror"
+                                      rows="16" wire:model.live.debounce.500ms="quickTemplate"
+                                      spellcheck="false" style="font-size:12px;line-height:1.6">{{ $quickTemplate }}</textarea>
+                            @error('quickTemplate') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="card bg-light mb-3">
+                            <div class="card-body py-2">
+                                <div class="small fw-semibold mb-1">{{ __('users.quick_template_vars') }}</div>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (\App\Support\QuickAccount::VARIABLES as $placeholder => $label)
+                                        <span class="badge bg-white border text-dark rd-mono" title="{{ $label }}">{{ '{'.$placeholder.'}' }} {{ $label }}</span>
+                                    @endforeach
+                                </div>
+                                <small class="text-muted d-block mt-2">{{ __('users.quick_template_vars_hint') }}</small>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label d-flex justify-content-between align-items-center" for="ul-template-preview">
+                                <span>{{ __('users.quick_template_preview') }}</span>
+                                <button type="button" class="btn btn-sm btn-light" id="ul-template-copy" data-message-id="ul-template-preview">
+                                    <i class="ri-file-copy-line me-1"></i>{{ __('users.quick_copy') }}
+                                </button>
+                            </label>
+                            <textarea id="ul-template-preview" class="form-control rd-mono" rows="14" readonly
+                                      style="font-size:12px;line-height:1.6">{{ $templatePreview }}</textarea>
+                            <small class="text-muted d-block mt-1">{{ __('users.quick_template_preview_hint') }}</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-danger me-auto" wire:click="resetTemplate" wire:confirm="{{ __('users.quick_template_reset_confirm') }}">
+                            <i class="ri-restart-line me-1"></i>{{ __('users.quick_template_reset') }}
+                        </button>
+                        <button type="button" class="btn btn-light" wire:click="closeTemplate">{{ __('common.close') }}</button>
+                        <button type="button" class="btn btn-primary" wire:click="saveTemplate" wire:loading.attr="disabled" wire:target="saveTemplate">
+                            <span wire:loading.remove wire:target="saveTemplate"><i class="ri-save-line me-1"></i>{{ __('common.save') }}</span>
+                            <span wire:loading wire:target="saveTemplate">{{ __('common.saving') }}…</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-backdrop fade show"></div>
+    @endif
+
     {{-- Create / Edit modal (plain Bootstrap markup, toggled by Livewire) --}}
     @if ($showModal)
         <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
@@ -600,7 +662,7 @@
 (function () {
     // Delegated so it survives Livewire re-rendering the modal contents.
     document.addEventListener('click', function (e) {
-        var btn = e.target.closest('#ul-quick-copy');
+        var btn = e.target.closest('#ul-quick-copy, #ul-template-copy');
         if (!btn) { return; }
         var box = document.getElementById(btn.dataset.messageId || 'ul-quick-message');
         if (!box) { return; }

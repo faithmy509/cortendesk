@@ -87,3 +87,46 @@ it('omits optional lines when values are blank', function () {
         ->and($message)->not->toContain('同时在线')
         ->and($message)->not->toContain('订单：');
 });
+
+it('renders a saved template with placeholders', function () {
+    $template = "订单号：{order_no}\n账号：{username} 密码：{password}\n到期：{valid_until}\n链接：{setup}";
+
+    $message = QuickAccount::render($template, [
+        'username' => 'uabc234xyz',
+        'password' => 'Str0ng!Pass',
+        'valid_until' => '2027-01-09 18:30',
+        'setup' => 'https://ourdesk.example.com/client-setup',
+        'order_no' => 'XY1207',
+    ]);
+
+    expect($message)->toBe("订单号：XY1207\n账号：uabc234xyz 密码：Str0ng!Pass\n到期：2027-01-09 18:30\n链接：https://ourdesk.example.com/client-setup");
+});
+
+it('drops whole lines for blank optional placeholders and keeps unknown ones', function () {
+    $template = "账号：{username}\n订单号：{order_no}\n额度：{device_limit}\n在线：{max_sessions}\n自定义：{typo}";
+
+    $message = QuickAccount::render($template, [
+        'username' => 'uabc234xyz',
+        'order_no' => '',
+        'device_limit' => '',
+        'max_sessions' => '0',
+    ]);
+
+    expect($message)->not->toContain('订单号')
+        ->and($message)->not->toContain('额度')
+        ->and($message)->not->toContain('在线')
+        ->and($message)->toContain('账号：uabc234xyz')
+        ->and($message)->toContain('{typo}');
+});
+
+it('reads the operator-edited template from settings and falls back to default', function () {
+    \App\Models\Setting::put(QuickAccount::TEMPLATE_KEY, 'Hi {username}, until {valid_until}');
+
+    expect(QuickAccount::template())->toBe('Hi {username}, until {valid_until}')
+        ->and(QuickAccount::message(['username' => 'uabc234xyz', 'valid_until' => '2027-01-09 18:30']))
+        ->toBe('Hi uabc234xyz, until 2027-01-09 18:30');
+
+    \App\Models\Setting::put(QuickAccount::TEMPLATE_KEY, null);
+
+    expect(QuickAccount::template())->toContain('【OurDesk 远程桌面 · 已开通】');
+});

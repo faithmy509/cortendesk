@@ -6,6 +6,7 @@ use App\Livewire\Concerns\AuthorizesConsole;
 use App\Models\ConsoleAudit;
 use App\Models\Device;
 use App\Models\Role;
+use App\Models\Setting;
 use App\Models\Strategy;
 use App\Models\User;
 use App\Services\UserEntitlement;
@@ -88,6 +89,14 @@ class UserList extends Component
 
     /** The generated result, shown once so the operator can copy the message. */
     public ?array $quickResult = null;
+
+    // --- Editable delivery-message template (super admin only) --------------
+    public bool $showTemplateModal = false;
+
+    public string $quickTemplate = '';
+
+    /** Rendered with sample values so the operator can preview edits. */
+    public string $templatePreview = '';
 
     // "Assign devices" modal — bulk-set the owner of several devices at once.
     public bool $showAssignModal = false;
@@ -269,6 +278,87 @@ class UserList extends Component
                 'order_no' => $note,
             ]),
         ];
+    }
+
+    // --- Delivery-message template ------------------------------------------
+
+    /** Open the template editor with the currently effective template. */
+    public function openTemplate(): void
+    {
+        $this->authorizeConsole('user', 'rw');
+        abort_unless(auth()->user()?->is_admin, 403);
+
+        $this->quickTemplate = QuickAccount::template();
+        $this->refreshTemplatePreview();
+        $this->showTemplateModal = true;
+    }
+
+    public function closeTemplate(): void
+    {
+        $this->showTemplateModal = false;
+        $this->resetValidation();
+    }
+
+    /** Re-render the preview whenever the operator edits the template. */
+    public function updatedQuickTemplate(): void
+    {
+        if ($this->showTemplateModal) {
+            $this->refreshTemplatePreview();
+        }
+    }
+
+    public function saveTemplate(): void
+    {
+        $this->authorizeConsole('user', 'rw');
+        abort_unless(auth()->user()?->is_admin, 403);
+
+        $this->validate([
+            'quickTemplate' => ['required', 'string', 'max:20000'],
+        ]);
+
+        // Normalise CRLF from Windows copy/paste before it reaches buyers.
+        $template = str_replace("\r\n", "\n", $this->quickTemplate);
+        Setting::put(QuickAccount::TEMPLATE_KEY, $template);
+        $this->quickTemplate = $template;
+        $this->refreshTemplatePreview();
+
+        ConsoleAudit::record(
+            'user.quick-template',
+            'Updated one-click delivery message template',
+            'user',
+        );
+    }
+
+    public function resetTemplate(): void
+    {
+        $this->authorizeConsole('user', 'rw');
+        abort_unless(auth()->user()?->is_admin, 403);
+
+        Setting::put(QuickAccount::TEMPLATE_KEY, null);
+        $this->quickTemplate = QuickAccount::template();
+        $this->refreshTemplatePreview();
+
+        ConsoleAudit::record(
+            'user.quick-template',
+            'Reset one-click delivery message template to default',
+            'user',
+        );
+    }
+
+    private function refreshTemplatePreview(): void
+    {
+        $console = rtrim(url('/'), '/');
+        $this->templatePreview = QuickAccount::render($this->quickTemplate, [
+            'username' => 'uabc234xyz',
+            'password' => 'Example!Pass123',
+            'console' => $console,
+            'setup' => $console.'/client-setup',
+            'valid_until' => '2027-01-09 18:30',
+            'plan' => QuickAccount::label('month'),
+            'device_limit' => '150',
+            'max_sessions' => (string) (int) config('ourdesk.max_active_sessions', 5),
+            'order_no' => 'XY1207',
+        ]);
     }
 
     public function edit(int $id): void
