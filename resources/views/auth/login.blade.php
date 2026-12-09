@@ -119,13 +119,16 @@
                 ) === '1' && \App\Models\ClientDownload::published()->exists();
             @endphp
 
-            @if ($showDownloads)
-                <div class="text-center mt-4">
+            <div class="text-center mt-4 d-flex flex-column gap-2">
+                <a href="{{ route('client-setup') }}" class="rd-auth-quiet">
+                    <i class="ri-links-line me-1"></i>{{ __('client_setup.page_title') }}
+                </a>
+                @if ($showDownloads)
                     <a href="{{ route('downloads.index') }}" class="rd-auth-quiet">
                         <i class="ri-download-2-line me-1"></i>{{ __('auth.download_client') }}
                     </a>
-                </div>
-            @endif
+                @endif
+            </div>
         </div>
     </div>
 @endsection

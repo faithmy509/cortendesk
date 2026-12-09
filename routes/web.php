@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\WebClientController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\ClientDownloadController;
+use App\Http\Controllers\ClientSetupController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiagnosticsController;
 use App\Http\Controllers\InvitationController;
@@ -85,6 +86,12 @@ Route::middleware('throttle:60,1,downloads')->group(function () {
     Route::get('/downloads', [ClientDownloadController::class, 'index'])->name('downloads.index');
     Route::get('/downloads/{download}', [ClientDownloadController::class, 'show'])->name('downloads.show');
 });
+
+// One-click client setup for buyers: public like /downloads, and throttle for
+// the same reason (it builds a config blob and lists published downloads).
+Route::get('/client-setup', [ClientSetupController::class, 'show'])
+    ->middleware('throttle:60,1,downloads')
+    ->name('client-setup');
 
 // Share links. Outside the guest and auth groups on purpose, like /downloads:
 // the page is for people without an account, and someone signed in to the

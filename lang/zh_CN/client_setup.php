@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'page_title' => '客户端一键配置',
+    'heading' => '客户端一键配置',
+    'intro' => '复制一段配置字符串粘贴到 RustDesk，即可连到本服务器，无需手动填写各项地址。',
+
+    'step_import_title' => '导入服务器配置',
+    'step_import_hint' => '复制下面的字符串，在 RustDesk 中依次打开 设置 → 网络 → 解锁 → 导入服务器配置，粘贴后点应用。',
+    'copy_config' => '复制配置字符串',
+    'copied_hint' => '已复制。请粘贴到 RustDesk 的「导入服务器配置」中。',
+    'desktop_path' => '电脑版客户端无法直接通过链接导入，请使用上面复制的字符串。只有手机 App 支持点击链接一键导入。',
+
+    'step_mobile_title' => '手机端用户',
+    'step_mobile_hint' => '在安卓/iOS 上点击此链接，会打开 RustDesk App 并一键导入配置。',
+    'open_on_mobile' => '在手机上打开',
+
+    'step_manual_title' => '或手动填写',
+    'step_manual_hint' => '如果无法导入，请把下面四项填入 设置 → 网络：',
+    'field_id' => 'ID 服务器',
+    'field_relay' => '中继服务器',
+    'field_api' => 'API 服务器',
+    'field_key' => '密钥 Key',
+    'copy' => '复制',
+
+    'step_download_title' => '还没有客户端？',
+];
