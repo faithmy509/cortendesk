@@ -31,6 +31,11 @@
                 <div class="rd-toolbar-actions">
                     <button type="button" class="btn btn-outline-light" wire:click="resetFilters">{{ __('common.reset') }}</button>
                     @if ($canManageUsers)
+                        @if ($isSuperAdmin)
+                            <button type="button" class="btn btn-outline-primary" wire:click="openQuick" title="{{ __('users.quick_create_hint') }}">
+                                <i class="ri-magic-line"></i>{{ __('users.quick_create') }}
+                            </button>
+                        @endif
                         <button type="button" class="btn btn-primary" wire:click="create">
                             <i class="ri-add-line"></i>{{ __('users.add_user') }}
                         </button>
@@ -259,6 +264,99 @@
                 {{ $users->links() }}
             </div>
     </div>
+
+    {{-- One-click account modal (super admin only): mint credentials + validity --}}
+    @if ($showQuickModal)
+        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" wire:key="quick-modal">
+            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            @if ($quickResult)
+                                {{ __('users.quick_done_title') }}
+                            @else
+                                <i class="ri-magic-line me-1"></i>{{ __('users.quick_create') }}
+                            @endif
+                        </h5>
+                        <button type="button" class="btn-close" wire:click="closeQuick" aria-label="{{ __('common.close') }}"></button>
+                    </div>
+                    <div class="modal-body">
+                        @if ($quickResult)
+                            <div class="alert alert-success small">
+                                <i class="ri-checkbox-circle-line me-1"></i>{{ __('users.quick_created_note') }}
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-sm-6">
+                                    <div class="rd-def"><dt>{{ __('common.username') }}</dt>
+                                        <dd class="rd-mono">{{ $quickResult['username'] }}</dd></div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="rd-def"><dt>{{ __('common.password') }}</dt>
+                                        <dd class="rd-mono">{{ $quickResult['password'] }}</dd></div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="rd-def"><dt>{{ __('users.valid_until') }}</dt>
+                                        <dd>{{ $quickResult['valid_until'] }} ({{ $quickResult['plan'] }})</dd></div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="rd-def"><dt>{{ __('users.device_limit') }}</dt>
+                                        <dd>{{ $quickResult['device_limit'] }}</dd></div>
+                                </div>
+                            </div>
+                            <label class="form-label" for="ul-quick-message">{{ __('users.quick_message_label') }}</label>
+                            <textarea id="ul-quick-message" class="form-control rd-mono" rows="14" readonly
+                                      style="font-size:12px;line-height:1.6">{{ $quickResult['message'] }}</textarea>
+                            <small class="text-muted d-block mt-1">{{ __('users.quick_message_hint') }}</small>
+                        @else
+                            <form wire:submit="quickCreate">
+                                <div class="mb-3">
+                                    <label class="form-label">{{ __('users.quick_plan') }}</label>
+                                    <div class="d-flex flex-wrap gap-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" id="ul-quick-month" value="month" wire:model="quickPlan">
+                                            <label class="form-check-label" for="ul-quick-month">{{ __('users.quick_plan_month') }}</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" id="ul-quick-year" value="year" wire:model="quickPlan">
+                                            <label class="form-check-label" for="ul-quick-year">{{ __('users.quick_plan_year') }}</label>
+                                        </div>
+                                    </div>
+                                    @error('quickPlan') <div class="text-danger fs-13">{{ $message }}</div> @enderror
+                                    <small class="text-muted d-block">{{ __('users.quick_window_hint') }}</small>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="ul-quick-note">{{ __('users.quick_note') }}</label>
+                                    <input type="text" id="ul-quick-note" class="form-control @error('quickNote') is-invalid @enderror"
+                                           wire:model="quickNote" autocomplete="off"
+                                           placeholder="{{ __('users.quick_note_placeholder') }}">
+                                    @error('quickNote') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    <small class="text-muted d-block">{{ __('users.quick_note_hint') }}</small>
+                                </div>
+                                <div class="alert alert-info small mb-0">
+                                    <i class="ri-information-line me-1"></i>{{ __('users.quick_explain') }}
+                                </div>
+                            </form>
+                        @endif
+                    </div>
+                    <div class="modal-footer">
+                        @if ($quickResult)
+                            <button type="button" class="btn btn-light" wire:click="closeQuick">{{ __('common.close') }}</button>
+                            <button type="button" class="btn btn-primary" id="ul-quick-copy" data-message-id="ul-quick-message">
+                                <i class="ri-file-copy-line me-1"></i>{{ __('users.quick_copy') }}
+                            </button>
+                        @else
+                            <button type="button" class="btn btn-light" wire:click="closeQuick">{{ __('common.cancel') }}</button>
+                            <button type="button" class="btn btn-primary" wire:click="quickCreate" wire:loading.attr="disabled" wire:target="quickCreate">
+                                <span wire:loading.remove wire:target="quickCreate"><i class="ri-magic-line me-1"></i>{{ __('users.quick_generate') }}</span>
+                                <span wire:loading wire:target="quickCreate">{{ __('common.saving') }}…</span>
+                            </button>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-backdrop fade show"></div>
+    @endif
 
     {{-- Create / Edit modal (plain Bootstrap markup, toggled by Livewire) --}}
     @if ($showModal)
@@ -496,3 +594,39 @@
         <div class="modal-backdrop fade show"></div>
     @endif
 </div>
+
+@push('scripts')
+<script>
+(function () {
+    // Delegated so it survives Livewire re-rendering the modal contents.
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('#ul-quick-copy');
+        if (!btn) { return; }
+        var box = document.getElementById(btn.dataset.messageId || 'ul-quick-message');
+        if (!box) { return; }
+        var text = box.value;
+        var done = function () {
+            var old = btn.innerHTML;
+            btn.innerHTML = '<i class="ri-check-line me-1"></i>{{ __('users.quick_copied') }}';
+            setTimeout(function () { btn.innerHTML = old; }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () { fallback(text, done); });
+        } else {
+            fallback(text, done);
+        }
+    });
+
+    function fallback(text, done) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (err) {}
+        document.body.removeChild(ta);
+    }
+})();
+</script>
+@endpush

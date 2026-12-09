@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\Strategy;
 use App\Models\User;
 use App\Services\UserEntitlement;
+use App\Support\QuickAccount;
 use App\Support\ValidityWindow;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
@@ -74,6 +75,19 @@ class UserList extends Component
 
     /** @var array<int,int> device_group ids this user may access (non-admins) */
     public array $device_group_ids = [];
+
+    // --- One-click account (sell on Xianyu/Taobao) ---------------------------
+    // Super-admin only: it mints an account with entitlement in one step.
+    public bool $showQuickModal = false;
+
+    /** 'month' | 'year' — billing period counted from now. */
+    public string $quickPlan = 'month';
+
+    /** Optional operator note (e.g. Xianyu order number), stored on the user. */
+    public string $quickNote = '';
+
+    /** The generated result, shown once so the operator can copy the message. */
+    public ?array $quickResult = null;
 
     // "Assign devices" modal — bulk-set the owner of several devices at once.
     public bool $showAssignModal = false;
@@ -162,6 +176,99 @@ class UserList extends Component
 
         $this->resetForm();
         $this->showModal = true;
+    }
+
+    // --- One-click account ---------------------------------------------------
+
+    /** Open the quick-create modal. Entitlement minting is super-admin only. */
+    public function openQuick(): void
+    {
+        $this->authorizeConsole('user', 'rw');
+        abort_unless(auth()->user()?->is_admin, 403);
+
+        $this->reset('quickPlan', 'quickNote', 'quickResult');
+        $this->quickPlan = 'month';
+        $this->showQuickModal = true;
+    }
+
+    public function closeQuick(): void
+    {
+        $this->showQuickModal = false;
+        $this->reset('quickPlan', 'quickNote', 'quickResult');
+        $this->resetValidation();
+    }
+
+    /**
+     * Mint a customer account in one step: random credentials, validity from
+     * now in Beijing time, default quota. Returns the message in $quickResult
+     * so the operator can copy it straight to the buyer. The plaintext
+     * password is only held for this render — it is never retrievable again.
+     */
+    public function quickCreate(): void
+    {
+        $this->authorizeConsole('user', 'rw');
+        abort_unless(auth()->user()?->is_admin, 403);
+
+        $validated = $this->validate([
+            'quickPlan' => ['required', Rule::in(array_keys(QuickAccount::PLANS))],
+            'quickNote' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        // Collision is vanishingly unlikely, but retry rather than fail or
+        // (worse) throw a duplicate-key error at the operator.
+        $username = QuickAccount::username();
+        for ($attempt = 0; $attempt < 12 && User::where('username', $username)->exists(); $attempt++) {
+            $username = QuickAccount::username();
+        }
+        abort_if(User::where('username', $username)->exists(), 500, 'Could not allocate a unique username');
+
+        $password = QuickAccount::password();
+        $window = QuickAccount::window($validated['quickPlan']);
+        $note = trim((string) ($validated['quickNote'] ?? ''));
+
+        $user = User::create([
+            'username' => $username,
+            'password' => $password,
+            'name' => '发货 '.QuickAccount::label($validated['quickPlan']),
+            'note' => $note !== ''
+                ? mb_substr('一键发货 '.QuickAccount::label($validated['quickPlan']).' — '.$note, 0, 1000)
+                : '一键发货 '.QuickAccount::label($validated['quickPlan']),
+            'is_admin' => false,
+            'is_active' => true,
+            'device_limit' => 150,
+            'max_sessions' => null, // installation default
+            'valid_from' => ValidityWindow::toUtc($window['from']),
+            'valid_until' => ValidityWindow::toUtc($window['until']),
+        ]);
+
+        ConsoleAudit::record(
+            'user.quick-create',
+            'Quick-created user '.$username.' ('.QuickAccount::label($validated['quickPlan']).', until '.$window['until'].')',
+            'user',
+            $username,
+        );
+
+        $console = rtrim(url('/'), '/');
+        $this->quickResult = [
+            'username' => $username,
+            'password' => $password,
+            'plan' => QuickAccount::label($validated['quickPlan']),
+            'valid_until' => ValidityWindow::display($user->valid_until),
+            'device_limit' => (string) 150,
+            'max_sessions' => (string) (int) config('ourdesk.max_active_sessions', 5),
+            'order_no' => $note,
+            'message' => QuickAccount::message([
+                'username' => $username,
+                'password' => $password,
+                'console' => $console,
+                'setup' => $console.'/client-setup',
+                'valid_until' => ValidityWindow::display($user->valid_until),
+                'plan' => QuickAccount::label($validated['quickPlan']),
+                'device_limit' => '150',
+                'max_sessions' => (string) (int) config('ourdesk.max_active_sessions', 5),
+                'order_no' => $note,
+            ]),
+        ];
     }
 
     public function edit(int $id): void
