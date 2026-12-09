@@ -24,4 +24,10 @@ return [
     'copy' => 'Copy',
 
     'step_download_title' => 'Don’t have the client yet?',
+    'download_title' => 'Step 1: Get the client',
+    'download_hint' => 'No RustDesk yet? Install it on both the remote and the controlling computer. A :version mirror (Windows / Android) is provided below — copy the access code with one click.',
+    'download_baidu' => 'Download Windows / Android :version from Baidu Netdisk',
+    'download_code_label' => 'Access code',
+    'download_official' => 'Other official builds on GitHub (Windows / macOS / Linux / Android / iOS)',
+    'download_official_hint' => 'The official site can be slow or blocked in some regions — use the mirror above if it won’t open.',
 ];

@@ -12,6 +12,8 @@
 .rd-setup-fields { display: flex; flex-direction: column; gap: 10px; }
 .rd-setup-label { display: block; font-size: 12px; color: var(--bs-secondary-color); margin-bottom: 3px; }
 .rd-setup-field .form-control { font-size: 11px; }
+.rd-dl-card { border: 1px solid var(--bs-border-color); border-radius: 10px; padding: 14px; background: var(--bs-tertiary-bg); }
+.rd-dl-link { display: flex; align-items: center; gap: 6px; font-size: 13px; text-decoration: none; }
 </style>
 
 <div class="card">
@@ -27,6 +29,37 @@
             <h4 class="rd-auth-title">{{ __('client_setup.heading') }}</h4>
             <p class="rd-auth-sub mb-0">{{ __('client_setup.intro') }}</p>
         </div>
+
+        {{-- 0. Get the client first --}}
+        @if ($mirrorUrl !== '' || $officialUrl !== '')
+        <div class="rd-dl-card mb-4">
+            <div class="rd-setup-step-head">
+                <span class="rd-setup-num"><i class="ri-download-2-line" style="font-size:12px"></i></span>
+                <strong>{{ __('client_setup.download_title') }}</strong>
+            </div>
+            <p class="rd-auth-note mb-3">{{ __('client_setup.download_hint', ['version' => $mirrorVersion]) }}</p>
+            @if ($mirrorUrl !== '')
+                <a href="{{ $mirrorUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100 mb-2">
+                    <i class="ri-cloud-line me-1"></i>{{ __('client_setup.download_baidu', ['version' => $mirrorVersion]) }}
+                </a>
+                @if ($mirrorCode !== '')
+                    <div class="input-group mb-2">
+                        <span class="input-group-text">{{ __('client_setup.download_code_label') }}</span>
+                        <input class="form-control rd-mono" id="rd-baidu-code" value="{{ $mirrorCode }}" readonly>
+                        <button class="btn btn-outline-secondary rd-copy-btn" type="button" data-copy-value="{{ $mirrorCode }}">
+                            <i class="ri-file-copy-line"></i>{{ __('client_setup.copy') }}
+                        </button>
+                    </div>
+                @endif
+            @endif
+            @if ($officialUrl !== '')
+                <a href="{{ $officialUrl }}" target="_blank" rel="noopener noreferrer" class="rd-dl-link text-secondary mt-2">
+                    <i class="ri-github-line"></i>{{ __('client_setup.download_official') }}
+                </a>
+                <p class="rd-auth-note mb-0 mt-1">{{ __('client_setup.download_official_hint') }}</p>
+            @endif
+        </div>
+        @endif
 
         {{-- 1. One-click copy --}}
         <div class="rd-setup-step">

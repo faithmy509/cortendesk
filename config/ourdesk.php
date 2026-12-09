@@ -189,6 +189,15 @@ return [
     'downloads_accel' => env('OURDESK_DOWNLOADS_ACCEL', ''),
     'downloads_on_login' => filter_var(env('OURDESK_DOWNLOADS_ON_LOGIN', true), FILTER_VALIDATE_BOOL),
 
+    // External client download links advertised on the public /client-setup
+    // page. The bundled mirror is a Baidu Netdisk share of RustDesk 1.5.3
+    // installers; the official releases page is the fallback when the mirror
+    // is unavailable. Both can be overridden with env vars without a rebuild.
+    'client_download_version' => env('OURDESK_CLIENT_DOWNLOAD_VERSION', '1.5.3'),
+    'client_download_baidu' => env('OURDESK_CLIENT_DOWNLOAD_BAIDU', 'https://pan.baidu.com/s/1bvSKebgWm_TzoopdaXnjWQ?pwd=4rqe'),
+    'client_download_baidu_code' => env('OURDESK_CLIENT_DOWNLOAD_BAIDU_CODE', '4rqe'),
+    'client_download_official' => env('OURDESK_CLIENT_DOWNLOAD_OFFICIAL', 'https://github.com/rustdesk/rustdesk/releases'),
+
     /*
     |--------------------------------------------------------------------------
     | Backups

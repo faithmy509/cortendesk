@@ -37,6 +37,10 @@ class ClientSetupController extends Controller
             'configString' => $config,
             'deepLink' => ServerConfigString::deepLink($config),
             'scheme' => ClientLink::scheme(),
+            'mirrorVersion' => trim((string) config('ourdesk.client_download_version')),
+            'mirrorUrl' => trim((string) config('ourdesk.client_download_baidu')),
+            'mirrorCode' => trim((string) config('ourdesk.client_download_baidu_code')),
+            'officialUrl' => trim((string) config('ourdesk.client_download_official')),
             'downloads' => ClientDownload::published()->ordered()->get()
                 ->sortBy(fn (ClientDownload $d) => array_search($d->platform, ClientPlatform::PLATFORMS, true))
                 ->values(),

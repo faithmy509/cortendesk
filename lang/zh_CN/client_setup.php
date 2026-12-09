@@ -24,4 +24,10 @@ return [
     'copy' => '复制',
 
     'step_download_title' => '还没有客户端？',
+    'download_title' => '第一步：下载客户端',
+    'download_hint' => '还没装 RustDesk？先下载安装到被控电脑和控制电脑。这边提供 :version 版本的网盘镜像（Windows / Android），提取码在下方，点按钮即可复制。',
+    'download_baidu' => '从百度网盘下载 Windows / Android :version',
+    'download_code_label' => '提取码',
+    'download_official' => '去 GitHub 下载其他官方版本（Windows / macOS / Linux / Android / iOS）',
+    'download_official_hint' => '官方地址国外有时打不开，打不开就用上面的网盘镜像。',
 ];
