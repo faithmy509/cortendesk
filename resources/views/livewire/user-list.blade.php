@@ -13,7 +13,7 @@
                 <div class="rd-toolbar-search">
                     <div class="input-group">
                         <span class="input-group-text"><i class="ri-search-line"></i></span>
-                        <input type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="form-control" placeholder="{{ \App\Support\SearchHint::placeholder(__('users.search_username_name_email')) }}"
+                        <input type="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="form-control" placeholder="{{ \App\Support\SearchHint::placeholder(__('users.search_username_name_email_note')) }}"
                                wire:model.live.debounce.300ms="search">
                     </div>
                 </div>
@@ -53,6 +53,7 @@
                     <tr>
                         <th>{{ __('common.user') }}</th>
                         <th>{{ __('common.email') }}</th>
+                        <th>{{ __('users.note') }}</th>
                         <th>{{ __('common.group') }}</th>
                         <th>{{ __('common.role') }}</th>
                         <th>{{ __('common.status') }}</th>
@@ -79,6 +80,13 @@
                                 </div>
                             </td>
                             <td>{{ $user->email ?: '—' }}</td>
+                            <td class="rd-note-cell">
+                                @if ($user->note)
+                                    <span title="{{ $user->note }}">{{ \Illuminate\Support\Str::limit($user->note, 40) }}</span>
+                                @else
+                                    <span class="text-muted">—</span>
+                                @endif
+                            </td>
                             <td>
                                 @forelse ($user->groups as $g)
                                     <span class="badge bg-secondary-subtle text-secondary">{{ $g->name }}</span>
@@ -157,7 +165,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="rd-empty-cell">
+                            <td colspan="10" class="rd-empty-cell">
                                 <div class="rd-empty">
                                     <div class="rd-empty-icon"><i class="ri-user-line"></i></div>
                                     <p class="rd-empty-title">{{ __('users.no_users_match_your_filters') }}</p>
@@ -206,6 +214,11 @@
                                 </div>
                             </div>
                             {{-- Meta on its own full-width line; actions in one non-wrapping row below --}}
+                            @if ($user->note)
+                                <span class="rd-mini-sub mt-2" title="{{ $user->note }}">
+                                    <i class="ri-sticky-note-line"></i> {{ \Illuminate\Support\Str::limit($user->note, 60) }}
+                                </span>
+                            @endif
                             <span class="rd-mini-sub mt-2">
                                 {{ $user->groups->isNotEmpty() ? $user->groups->pluck('name')->join(', ') : __('devices.no_group') }} ·
                                 {{ trans_choice('common.count_devices', $user->devices_count) }} ·
@@ -450,6 +463,14 @@
                                         <input type="email" id="ul-email" class="form-control @error('email') is-invalid @enderror"
                                                wire:model="email" autocomplete="off">
                                         @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="ul-note">{{ __('users.note') }}</label>
+                                        <input type="text" id="ul-note" class="form-control @error('note') is-invalid @enderror"
+                                               wire:model="note" autocomplete="off"
+                                               placeholder="{{ __('users.note_placeholder') }}">
+                                        @error('note') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                        <small class="text-muted d-block">{{ __('users.note_hint') }}</small>
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label" for="ul-password">

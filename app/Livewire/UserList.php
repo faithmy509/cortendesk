@@ -45,6 +45,9 @@ class UserList extends Component
 
     public string $email = '';
 
+    /** Operator note / order number; searchable, editable on the Users screen. */
+    public string $note = '';
+
     /** @var array<int,int> user_group ids this user belongs to */
     public array $user_group_ids = [];
 
@@ -220,7 +223,7 @@ class UserList extends Component
 
         $validated = $this->validate([
             'quickPlan' => ['required', Rule::in(array_keys(QuickAccount::PLANS))],
-            'quickNote' => ['nullable', 'string', 'max:1000'],
+            'quickNote' => ['nullable', 'string', 'max:480'],
         ]);
 
         // Collision is vanishingly unlikely, but retry rather than fail or
@@ -240,7 +243,7 @@ class UserList extends Component
             'password' => $password,
             'name' => '发货 '.QuickAccount::label($validated['quickPlan']),
             'note' => $note !== ''
-                ? mb_substr('一键发货 '.QuickAccount::label($validated['quickPlan']).' — '.$note, 0, 1000)
+                ? mb_substr('一键发货 '.QuickAccount::label($validated['quickPlan']).' — '.$note, 0, 500)
                 : '一键发货 '.QuickAccount::label($validated['quickPlan']),
             'is_admin' => false,
             'is_active' => true,
@@ -373,6 +376,7 @@ class UserList extends Component
         $this->username = $user->username;
         $this->name = $user->name ?? '';
         $this->email = $user->email ?? '';
+        $this->note = $user->note ?? '';
         $this->user_group_ids = $user->groups()->pluck('user_groups.id')->all();
         $this->is_admin = $user->is_admin;
         $this->role_id = $user->role_id;
@@ -393,6 +397,7 @@ class UserList extends Component
             'username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($this->editing)],
             'name' => ['nullable', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->editing)],
+            'note' => ['nullable', 'string', 'max:500'],
             'user_group_ids' => ['array'],
             'user_group_ids.*' => [Rule::exists('user_groups', 'id')],
             'is_admin' => ['boolean'],
@@ -466,6 +471,7 @@ class UserList extends Component
 
         $validated['name'] = $validated['name'] ?? null;
         $validated['email'] = ($validated['email'] ?? '') !== '' ? $validated['email'] : null;
+        $validated['note'] = ($validated['note'] ?? '') !== '' ? $validated['note'] : null;
         if (array_key_exists('device_limit', $validated)) {
             $validated['device_limit'] = (int) $validated['device_limit'];
         }
@@ -720,7 +726,7 @@ class UserList extends Component
 
     private function resetForm(): void
     {
-        $this->reset('editing', 'username', 'name', 'email', 'user_group_ids', 'is_admin', 'role_id', 'is_active', 'device_limit', 'max_sessions', 'valid_from', 'valid_until', 'password', 'device_group_ids');
+        $this->reset('editing', 'username', 'name', 'email', 'note', 'user_group_ids', 'is_admin', 'role_id', 'is_active', 'device_limit', 'max_sessions', 'valid_from', 'valid_until', 'password', 'device_group_ids');
         $this->resetValidation();
     }
 
@@ -734,7 +740,8 @@ class UserList extends Component
                 $q->where(function ($q) use ($s) {
                     $q->where('username', 'like', $s)
                         ->orWhere('name', 'like', $s)
-                        ->orWhere('email', 'like', $s);
+                        ->orWhere('email', 'like', $s)
+                        ->orWhere('note', 'like', $s);
                 });
             })
             ->when($this->role === 'admin', fn ($q) => $q->where('is_admin', true))

@@ -35,6 +35,9 @@
                         <div class="rd-def"><dt>{{ __('common.username') }}</dt><dd>{{ $user->username }}</dd></div>
                         <div class="rd-def"><dt>{{ __('common.name') }}</dt><dd>{{ $user->name ?: '—' }}</dd></div>
                         <div class="rd-def"><dt>{{ __('common.email') }}</dt><dd>{{ $user->email ?: '—' }}</dd></div>
+                        <div class="rd-def"><dt>{{ __('users.note') }}</dt>
+                            <dd class="rd-note-value">{{ $user->note ?: '—' }}</dd>
+                        </div>
                         <div class="rd-def"><dt>{{ __('common.role') }}</dt>
                             <dd>{{ $user->is_admin ? __('common.administrator') : ($user->role?->name ?? __('common.user')) }}</dd>
                         </div>
