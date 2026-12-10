@@ -96,34 +96,13 @@ class QuickAccount
 
     /** Shipped template; used until the operator edits it on the Users screen. */
     private const DEFAULT_TEMPLATE = <<<'TXT'
-【OurDesk 远程桌面 · 已开通】{plan_suffix}
-
-订单：{order_no}
-控制台：{console}
+【OurDesk已开通】{plan_suffix}
 账号：{username}
 密码：{password}
-有效期至：{valid_until}（北京时间）
-设备额度：{device_limit} 台
-同时在线：{max_sessions} 台
-
-━━━━━━━━━━━━━━━
-第一次使用，按这 3 步来：
-
-① 打开一键配置页（还没装客户端？第一步有下载链接，链接自带提取码）：
-   {setup}
-② 点「一键复制配置字符串」，然后打开 RustDesk 客户端：
-   设置 → 网络 → 解锁 → 导入服务器配置 → 粘贴 → 应用
-③ 用上面的账号密码登录，就能看到你的设备了。
-
-手机端：配置页里点对应系统的按钮，会自动唤起 App 导入。
-网页版：不用装客户端，直接打开控制台用账号密码登录即可。
-━━━━━━━━━━━━━━━
-小提示：
-· 想画质清楚、速度快，被控端尽量用电信/联通家宽并开启 IPv6，别用手机热点
-· 客户端「图像质量」选「清晰」效果更好
-· 账号请勿外借，多人同时登录会互相挤下线
-
-有问题随时找我。
+有效期：{valid_until}（北京时间）
+控制台：{console}
+配置页：{setup}
+首次使用：打开配置页，照两步提示操作，再用账号密码登录。
 TXT;
 
     /** The template currently in effect (saved value, else the shipped one). */
