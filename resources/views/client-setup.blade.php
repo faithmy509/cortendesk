@@ -14,6 +14,8 @@
 .rd-setup-field .form-control { font-size: 11px; }
 .rd-dl-card { border: 1px solid var(--bs-border-color); border-radius: 10px; padding: 14px; background: var(--bs-tertiary-bg); }
 .rd-dl-link { display: flex; align-items: center; gap: 6px; font-size: 13px; text-decoration: none; }
+.rd-setup-title { display: flex; align-items: center; gap: 10px; margin-top: 1.5rem; margin-bottom: 4px; font-size: 15px; }
+.rd-setup-title-hint { margin-left: 32px; }
 </style>
 
 <div class="card">
@@ -30,27 +32,20 @@
             <p class="rd-auth-sub mb-0">{{ __('client_setup.intro') }}</p>
         </div>
 
-        {{-- 0. Get the client first --}}
-        @if ($mirrorUrl !== '' || $officialUrl !== '')
-        <div class="rd-dl-card mb-4">
+        {{-- Step 1: get the client first. The share code is part of the URL. --}}
+        @if ($mirrorUrl !== '' || $officialUrl !== '' || $downloads->isNotEmpty())
+        <div class="rd-dl-card">
             <div class="rd-setup-step-head">
                 <span class="rd-setup-num"><i class="ri-download-2-line" style="font-size:12px"></i></span>
                 <strong>{{ __('client_setup.download_title') }}</strong>
             </div>
-            <p class="rd-auth-note mb-3">{{ __('client_setup.download_hint', ['version' => $mirrorVersion]) }}</p>
+            @if ($mirrorUrl !== '' || $officialUrl !== '')
+                <p class="rd-auth-note mb-3">{{ __('client_setup.download_hint', ['version' => $mirrorVersion]) }}</p>
+            @endif
             @if ($mirrorUrl !== '')
                 <a href="{{ $mirrorUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100 mb-2">
                     <i class="ri-cloud-line me-1"></i>{{ __('client_setup.download_baidu', ['version' => $mirrorVersion]) }}
                 </a>
-                @if ($mirrorCode !== '')
-                    <div class="input-group mb-2">
-                        <span class="input-group-text">{{ __('client_setup.download_code_label') }}</span>
-                        <input class="form-control rd-mono" id="rd-baidu-code" value="{{ $mirrorCode }}" readonly>
-                        <button class="btn btn-outline-secondary rd-copy-btn" type="button" data-copy-value="{{ $mirrorCode }}">
-                            <i class="ri-file-copy-line"></i>{{ __('client_setup.copy') }}
-                        </button>
-                    </div>
-                @endif
             @endif
             @if ($officialUrl !== '')
                 <a href="{{ $officialUrl }}" target="_blank" rel="noopener noreferrer" class="rd-dl-link text-secondary mt-2">
@@ -58,10 +53,28 @@
                 </a>
                 <p class="rd-auth-note mb-0 mt-1">{{ __('client_setup.download_official_hint') }}</p>
             @endif
+            @if ($downloads->isNotEmpty())
+                <hr class="my-3">
+                <p class="rd-auth-note mb-2"><strong>{{ __('client_setup.downloads_more_title') }}</strong></p>
+                @foreach ($downloads->groupBy('platform') as $platform => $group)
+                    <p class="rd-dl-group">
+                        <x-platform-icon :platform="$platform" size="fs-16" class="me-1" />
+                        {{ \App\Support\ClientPlatform::label($platform) }}
+                    </p>
+                    <x-client-download-links :downloads="$group" class="mb-2" />
+                @endforeach
+            @endif
         </div>
         @endif
 
-        {{-- 1. One-click copy --}}
+        {{-- Step 2: configure the client. 1 / 2 / 3 are alternative methods. --}}
+        <div class="rd-setup-title">
+            <span class="rd-setup-num"><i class="ri-settings-3-line" style="font-size:12px"></i></span>
+            <strong>{{ __('client_setup.config_title') }}</strong>
+        </div>
+        <p class="rd-auth-note rd-setup-title-hint mb-3">{{ __('client_setup.config_hint') }}</p>
+
+        {{-- Method 1: one-click copy --}}
         <div class="rd-setup-step">
             <div class="rd-setup-step-head">
                 <span class="rd-setup-num">1</span>
@@ -82,7 +95,7 @@
             </p>
         </div>
 
-        {{-- 2. Mobile deep link --}}
+        {{-- Method 2: mobile deep link --}}
         <div class="rd-setup-step mt-4">
             <div class="rd-setup-step-head">
                 <span class="rd-setup-num">2</span>
@@ -94,7 +107,7 @@
             </a>
         </div>
 
-        {{-- 3. Manual values --}}
+        {{-- Method 3: manual values --}}
         <div class="rd-setup-step mt-4">
             <div class="rd-setup-step-head">
                 <span class="rd-setup-num">3</span>
@@ -133,23 +146,6 @@
                 </div>
             </div>
         </div>
-
-        {{-- 4. Downloads --}}
-        @if ($downloads->isNotEmpty())
-        <div class="rd-setup-step mt-4">
-            <div class="rd-setup-step-head">
-                <span class="rd-setup-num">4</span>
-                <strong>{{ __('client_setup.step_download_title') }}</strong>
-            </div>
-            @foreach ($downloads->groupBy('platform') as $platform => $group)
-                <p class="rd-dl-group">
-                    <x-platform-icon :platform="$platform" size="fs-16" class="me-1" />
-                    {{ \App\Support\ClientPlatform::label($platform) }}
-                </p>
-                <x-client-download-links :downloads="$group" class="mb-2" />
-            @endforeach
-        </div>
-        @endif
 
         <div class="text-center mt-4">
             <a href="{{ route('login') }}" class="rd-auth-quiet">{{ __('downloads.console_sign_in') }}</a>
